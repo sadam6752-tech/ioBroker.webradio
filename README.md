@@ -193,7 +193,7 @@ Nothing else is sent.
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.0.7 (2026-12-08)
 
 - Shared media commands of the catalog of ioBroker.assistant: `media.getPlayers`, `media.search`, `media.play`,
   `media.nowPlaying`, marked with `standard` in the help; the old commands stay as they are
@@ -226,12 +226,6 @@ Nothing else is sent.
   _Devices_ of the settings and of the admin)
 - Import and export of the favourites (M3U, PLS, JSON, URL lists); the search without a name lists the most played
   stations of a country
-
-### 0.0.2 (2026-11-25)
-
-- Large station logos are scaled down to a PNG of 256 px instead of being left out
-- Resume the last station, next and previous favourite: buttons, messages and the vis widget
-- Sleep timer per player with a fade-out of the volume: state, message and the vis widget
 
 Older entries are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

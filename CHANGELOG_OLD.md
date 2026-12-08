@@ -1,5 +1,11 @@
 # Older changes
 
+### 0.0.2 (2026-11-25)
+
+- Large station logos are scaled down to a PNG of 256 px instead of being left out
+- Resume the last station, next and previous favourite: buttons, messages and the vis widget
+- Sleep timer per player with a fade-out of the volume: state, message and the vis widget
+
 ### 0.0.1 (2026-11-25)
 
 - First version: favourite stations with cached logos, search in radio-browser.info, players found automatically

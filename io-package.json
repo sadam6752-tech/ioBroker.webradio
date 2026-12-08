@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "webradio",
-        "version": "0.0.6",
+        "version": "0.0.7",
         "news": {
+            "0.0.7": {
+                "en": "Shared media commands of the ioBroker.assistant catalog (media.getPlayers, media.search, media.play, media.nowPlaying): the assistant and AI agents find webradio among the other players; the old commands stay as they are",
+                "de": "Gemeinsame Medienbefehle des Katalogs von ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): der Assistent und KI-Agenten finden webradio unter den anderen Playern; die alten Befehle bleiben, wie sie sind",
+                "ru": "Общие медиакоманды каталога ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): ассистент и ИИ-агенты находят webradio среди других плееров; старые команды остаются без изменений",
+                "pt": "Comandos de média partilhados do catálogo do ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): o assistente e os agentes de IA encontram o webradio entre os outros leitores; os comandos antigos ficam como estão",
+                "nl": "Gedeelde mediacommando's uit de catalogus van ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): de assistent en AI-agenten vinden webradio tussen de andere spelers; de oude commando's blijven zoals ze zijn",
+                "fr": "Commandes média partagées du catalogue d'ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying) : l'assistant et les agents IA trouvent webradio parmi les autres lecteurs ; les anciennes commandes restent inchangées",
+                "it": "Comandi multimediali condivisi del catalogo di ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): l'assistente e gli agenti IA trovano webradio tra gli altri lettori; i vecchi comandi restano come sono",
+                "es": "Comandos multimedia compartidos del catálogo de ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): el asistente y los agentes de IA encuentran webradio entre los demás reproductores; los comandos antiguos siguen igual",
+                "pl": "Wspólne polecenia multimedialne z katalogu ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): asystent i agenci AI znajdują webradio wśród innych odtwarzaczy; stare polecenia pozostają bez zmian",
+                "uk": "Спільні медіакоманди каталогу ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): асистент і ШІ-агенти знаходять webradio серед інших плеєрів; старі команди залишаються без змін",
+                "zh-cn": "ioBroker.assistant 目录中的共享媒体命令（media.getPlayers、media.search、media.play、media.nowPlaying）：助手和 AI 代理可以在其他播放器中找到 webradio；旧命令保持不变"
+            },
             "0.0.6": {
                 "en": "More robust: failures of background tasks are logged instead of crashing, the daily station check keeps running after an error, the playback and volume of a player count only when the player confirms them, objects with custom settings are never deleted",
                 "de": "Robuster: Fehler von Hintergrundaufgaben werden protokolliert statt abzustürzen, die tägliche Senderprüfung läuft nach einem Fehler weiter, Wiedergabe und Lautstärke eines Players zählen nur, wenn der Player sie bestätigt, Objekte mit Custom-Einstellungen werden nie gelöscht",
