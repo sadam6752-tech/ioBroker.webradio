@@ -22,7 +22,8 @@ describe('help', () => {
         assert.ok(answer.help.trim().length > 200);
         assert.ok(answer.help.length < 20000, 'pi-agent cuts a help at 20000 characters');
         for (const c of answer.commands) {
-            assert.deepEqual(Object.keys(c).sort(), ['command', 'write']);
+            const keys = Object.keys(c).sort();
+            assert.deepEqual(keys, c.standard ? ['command', 'standard', 'write'] : ['command', 'write']);
             assert.equal(typeof c.write, 'boolean');
             assert.match(c.command, /^[A-Za-z][A-Za-z0-9_.:-]{0,39}$/);
         }
@@ -36,7 +37,17 @@ describe('help', () => {
         const writing = COMMANDS.filter(c => c.write)
             .map(c => c.command)
             .sort();
-        assert.deepEqual(writing, ['alarm', 'import_stations', 'next', 'play', 'prev', 'resume', 'sleep', 'stop']);
+        assert.deepEqual(writing, [
+            'alarm',
+            'import_stations',
+            'media.play',
+            'next',
+            'play',
+            'prev',
+            'resume',
+            'sleep',
+            'stop',
+        ]);
     });
 
     it('gives a copy, so a caller cannot change the list', () => {
@@ -69,6 +80,32 @@ describe('help', () => {
         assert.ok(keys.length >= 8);
         for (const key of keys) {
             assert.match(HELP, new RegExp(`\\b${key}\\b`), `${key} is described`);
+        }
+    });
+
+    it('marks the shared media commands with standard, each handled by lib/media.js', () => {
+        const { MEDIA_COMMANDS } = require('../../lib/media');
+        const standard = COMMANDS.filter(c => c.standard);
+        assert.deepEqual(standard.map(c => c.standard).sort(), [
+            'media.getPlayers',
+            'media.nowPlaying',
+            'media.play',
+            'media.search',
+        ]);
+        for (const c of standard) {
+            assert.equal(c.command, c.standard, 'the short names are taken by the old commands: full names');
+            assert.equal(typeof MEDIA_COMMANDS[c.command], 'function', `${c.command} has a handler`);
+            assert.ok(handled.includes(c.command), `${c.command} is dispatched by onMessage`);
+        }
+        assert.deepEqual(Object.keys(MEDIA_COMMANDS).sort(), standard.map(c => c.command).sort());
+        assert.match(main, /MEDIA_COMMANDS\[obj\.command\]\(this\.mediaApi\(\), msg\)/);
+    });
+
+    it('keeps the old commands, without a standard mark', () => {
+        for (const name of ['list_targets', 'search_stations', 'play', 'now_playing']) {
+            const c = COMMANDS.find(x => x.command === name);
+            assert.ok(c, `${name} is still listed`);
+            assert.equal(c.standard, undefined);
         }
     });
 

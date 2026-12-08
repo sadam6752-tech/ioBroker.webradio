@@ -154,6 +154,21 @@ vis 2 can show vis 1 widgets as well; this set was made and tried for vis 1.
 | `export_stations` | `{format?}`                                 | `{format, text}` (M3U or JSON)                                                           |
 | `import_stations` | `{text}`                                    | `{ok, format, added, skipped, restart}`; adding changes the settings and restarts        |
 
+The shared media commands of the catalog of ioBroker.assistant ([HELP.md](https://github.com/ioBroker/ioBroker.assistant/blob/main/HELP.md),
+family `media`) are there too, under their full names — the short names above keep their answers. They are marked
+with `standard` in the answer of `help`, so ioBroker.assistant and agents find webradio among the other players:
+
+| Command            | Message                           | Answer                                                                        |
+| ------------------ | --------------------------------- | ----------------------------------------------------------------------------- |
+| `media.getPlayers` | `{}`                              | `{players: [{id, name, room?, active, kinds: ['audio'], playing, station?}]}` |
+| `media.search`     | `{query, type?, limit?, offset?}` | `{items: [{type: 'radio', uri, name, image?, favourite?, country?, …}]}`      |
+| `media.play`       | `{uri?, device?}`                 | `{ok: true, device: {id, name}, station: {name, uri}, pending?}`              |
+| `media.nowPlaying` | `{device?}`                       | `{device: {id, name}, state, title?, artist?, station?, image?, volume?}`     |
+
+Failures are `{error, reason, candidates?}` with `NOT_FOUND`, `AMBIGUOUS`, `BAD_REQUEST`, `NOT_CONNECTED` or
+`NOT_SUPPORTED`. `media.play` answers when the player reports that it plays (players with a playback state), else when
+the stream is handed over; after 15 s it answers `pending: true`. Without `uri` it resumes the last station.
+
 `station` is a stream URL, a favourite (id, name or part of the name; a favourite wins over a catalog station of the
 same name), a radio-browser.info uuid, or any other name — then the most played match in radio-browser.info is taken.
 The answer of `play` says which: `source` is `favourite` (with `stationId`), `catalog` (with `uuid`) or `url`. `room`
@@ -177,6 +192,11 @@ Nothing else is sent.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- Shared media commands of the catalog of ioBroker.assistant: `media.getPlayers`, `media.search`, `media.play`,
+  `media.nowPlaying`, marked with `standard` in the help; the old commands stay as they are
 
 ### 0.0.6 (2026-11-27)
 

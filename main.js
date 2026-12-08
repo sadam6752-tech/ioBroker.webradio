@@ -33,6 +33,7 @@ const { CoverFinder } = require('./lib/cover');
 const { normalizeTime, parseDays, nextAlarm, Ramp } = require('./lib/alarm');
 const { RadioDeviceManagement } = require('./lib/device-management');
 const { stationList, targetList } = require('./lib/lists');
+const { MEDIA_COMMANDS } = require('./lib/media');
 const {
     normalizeStations,
     discoverTargets,
@@ -1897,12 +1898,97 @@ class Webradio extends utils.Adapter {
             } else if (obj.command === 'listUrlStates') {
                 // admin only: every writable state with role media.url
                 answer(urlStateChoices(await this.getForeignObjectsAsync('*', 'state'), this.namespace));
+            } else if (
+                obj.command === 'media.getPlayers' ||
+                obj.command === 'media.search' ||
+                obj.command === 'media.play' ||
+                obj.command === 'media.nowPlaying'
+            ) {
+                // the shared commands of the catalog (HELP.md of ioBroker.assistant, family media): lib/media.js
+                answer(await MEDIA_COMMANDS[obj.command](this.mediaApi(), msg));
             } else {
-                answer({ error: `Unknown command ${obj.command}` });
+                answer({ error: `Unknown command ${obj.command}`, reason: 'NOT_SUPPORTED' });
             }
         } catch (e) {
             answer({ error: e.message });
         }
+    }
+
+    /**
+     * What the shared media commands (lib/media.js) need of the adapter.
+     *
+     * @returns {import('./lib/media').MediaApi} Interface
+     */
+    mediaApi() {
+        const runningOf = id => this.running.get(id);
+        return {
+            players: async () => {
+                const rooms = await this.rooms();
+                return [...this.running.values()].map(r => ({
+                    id: r.t.id,
+                    name: r.t.name,
+                    room: roomsOf(r.t, rooms)[0]?.names[0] || '',
+                    playing: r.playing,
+                    station: r.playing ? r.station?.name || '' : '',
+                    title: r.playing ? r.title : '',
+                }));
+            },
+            favourites: () =>
+                this.stations.map(s => ({ id: s.id, name: s.name, url: s.url, logo: this.coverOf(s), tags: s.tags })),
+            searchCatalog: q => this.catalog.search({ query: q.query, limit: q.limit }),
+            play: async (id, uri) => {
+                const r = runningOf(id);
+                if (!r) {
+                    return { error: `no player ${id}`, notFound: true };
+                }
+                const st = await this.resolveStation(uri);
+                if ('error' in st) {
+                    return { ...st, notFound: !st.ask };
+                }
+                const error = await this.playStation(r, st.station);
+                return error ? { error } : { station: st.station };
+            },
+            resume: async id => {
+                const r = runningOf(id);
+                if (!r) {
+                    return { error: `no player ${id}`, notFound: true };
+                }
+                if (r.playing && r.station) {
+                    return { station: r.station };
+                }
+                const station = await this.lastStationOf(r);
+                if (!station) {
+                    return { error: 'no favourite stations are configured', notFound: true };
+                }
+                const error = await this.playStation(r, station);
+                return error ? { error } : { station };
+            },
+            waitPlaying: async (id, ms) => {
+                const r = runningOf(id);
+                if (!r?.stateId) {
+                    return null; // the player reports no playback state: handed over is all we know
+                }
+                const until = Date.now() + ms;
+                while (Date.now() < until) {
+                    if (r.seenPlaying) {
+                        return true;
+                    }
+                    if (!r.playing || !this.http) {
+                        return false;
+                    }
+                    await new Promise(resolve => this.setTimeout(() => resolve(undefined), 250));
+                }
+                return r.seenPlaying;
+            },
+            details: async id => {
+                const read = async key => (await this.getStateAsync(`targets.${id}.${key}`))?.val;
+                const volume = await read('volume');
+                return {
+                    image: String((await read('cover')) || ''),
+                    volume: typeof volume === 'number' ? volume : null,
+                };
+            },
+        };
     }
 
     /**

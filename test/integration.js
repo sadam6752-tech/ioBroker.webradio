@@ -367,6 +367,44 @@ tests.integration(path.join(__dirname, '..'), {
                 await send('stop', { target: 'cinema' });
             });
 
+            it('answers the shared media commands of the catalog (media.*)', async function () {
+                this.timeout(60_000);
+                const players = await send('media.getPlayers', {});
+                assert.ok(!('error' in players), JSON.stringify(players));
+                const kitchen = players.players.find(p => p.id === 'kitchen');
+                assert.deepEqual(kitchen.kinds, ['audio']);
+                assert.equal(kitchen.name, 'Kitchen');
+                const unknown = await send('media.play', { uri: 'test', device: 'garage' });
+                assert.equal(unknown.reason, 'NOT_FOUND');
+                assert.ok(unknown.candidates.includes('Kitchen'));
+                // the satellite has a playback state: media.play answers when it reports playing
+                const PLAYBACK = `${SAT}.controls.player.state`;
+                await harness.states.setStateAsync(PLAYBACK, { val: 'idle', ack: true });
+                const playing = send('media.play', { uri: 'test radio', device: 'KITCHEN' });
+                await waitFor('webradio.0.targets.kitchen.playing', v => v === true);
+                await harness.states.setStateAsync(PLAYBACK, { val: 'playing', ack: true });
+                assert.deepEqual(await playing, {
+                    ok: true,
+                    device: { id: 'kitchen', name: 'Kitchen' },
+                    station: { name: 'Test Radio', uri: 'test_radio' },
+                });
+                // the title comes with the stream the satellite reads from the proxy
+                await readFlac(String(await state(`${SAT}.controls.player.url`)));
+                await waitFor('webradio.0.targets.kitchen.title', v => v === 'Test Artist - Test Song');
+                const now = await send('media.nowPlaying', { device: 'kitchen' });
+                assert.equal(now.state, 'playing');
+                assert.equal(now.artist, 'Test Artist');
+                assert.equal(now.title, 'Test Song');
+                assert.equal(now.station, 'Test Radio');
+                assert.deepEqual(await send('media.search', { query: 'x', type: 'track' }), { items: [] });
+                const old = await send('now_playing', { target: 'kitchen' });
+                assert.equal(old.targets[0].station, 'Test Radio', 'the old command answers as before');
+                await send('stop', { target: 'kitchen' });
+                await harness.states.setStateAsync(PLAYBACK, { val: 'idle', ack: true });
+                const bad = await send('media.unknown', {});
+                assert.equal(bad.reason, 'NOT_SUPPORTED');
+            });
+
             it('resumes the last station and steps through the favourites, by message and by button', async function () {
                 this.timeout(90_000);
                 await send('play', { station: 'test', target: 'kitchen' });
