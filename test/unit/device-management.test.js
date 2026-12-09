@@ -10,6 +10,8 @@ const {
     alarmForm,
     daysToForm,
     daysFromForm,
+    playerItems,
+    chosenPlayers,
     SLEEP_OPTIONS,
 } = require('../../lib/device-management');
 
@@ -107,6 +109,16 @@ describe('Device Manager', () => {
             card.actions.map(a => a.id),
             ['prev', 'next', 'alarm'],
         );
+        // a player of the automatic search can be taken into the player table
+        const found = cardOf({ ...kitchen, discovered: true }, { ns: 'webradio.0', stations });
+        assert.deepEqual(
+            found.actions.map(a => a.id),
+            ['prev', 'next', 'alarm', 'takeOver'],
+        );
+        assert.equal(
+            /** @type {any} */ (found.actions[3].description).en,
+            'Take the found player into the player table',
+        );
         const noVolume = cardOf(dune, { ns: 'webradio.0', stations });
         assert.ok(!noVolume.controls.some(c => c.id === 'volume'), 'no volume state, no slider');
         assert.equal(/** @type {any} */ (noVolume.model).en, 'Dune HD');
@@ -167,11 +179,12 @@ describe('Device Manager', () => {
         const info = dm.getInstanceInfo();
         assert.deepEqual(
             info.actions?.map(a => a.id),
-            ['checkStations'],
+            ['findPlayers', 'checkStations'],
         );
         /** @type {any[]} */
         const shown = [];
-        const res = await /** @type {any} */ (info.actions?.[0]).handler({ showMessage: async m => shown.push(m) });
+        const check = /** @type {any} */ (info.actions?.find(a => a.id === 'checkStations'));
+        const res = await check.handler({ showMessage: async m => shown.push(m) });
         assert.deepEqual(res, { refresh: false });
         assert.equal(shown[0].en, '2 of 3 stations answer.');
     });
@@ -212,5 +225,95 @@ describe('Device Manager', () => {
         assert.match(shown[shown.length - 1][1], /no time/);
         await action.handler('targets.kitchen', ctx({ time: '' }));
         assert.equal(shown[shown.length - 1][1].en, 'The wake-up radio is off.');
+    });
+
+    it('lists the players without a row with a checkbox each, one device together, and the taken ones apart', () => {
+        const sat = 'assistant.0.satellites.Bad.controls.speaker.url';
+        const panel = 'satellite-display.0.satellites.Bad.media.url';
+        const { items, boxes } = playerItems(
+            [
+                { ids: [panel, sat], sameAs: '' },
+                { ids: ['assistant.0.satellites.Dot.controls.speaker.url'], sameAs: '' },
+            ],
+            [{ ids: ['assistant.0.satellites.Kitchen.controls.media.url'], sameAs: kitchen.urlState }],
+        );
+        assert.equal(/** @type {any} */ (items._p0).text.en, `${panel} = ${sat} (the same device)`);
+        assert.equal(items.g0_0.type, 'checkbox');
+        assert.equal(/** @type {any} */ (items.g0_1).label, sat);
+        assert.ok(!items._p1, 'a single player needs no line');
+        assert.match(/** @type {any} */ (items._t0).text.en, /the same device as assistant\.0\.satellites\.Kitchen/);
+        // one per device: of a ticked pair only the first is taken
+        assert.deepEqual(chosenPlayers({ g0_0: true, g0_1: true, g1_0: true }, boxes), [
+            panel,
+            'assistant.0.satellites.Dot.controls.speaker.url',
+        ]);
+        assert.deepEqual(chosenPlayers({ g0_1: true }, boxes), [sat]);
+        assert.deepEqual(chosenPlayers(undefined, boxes), []);
+    });
+
+    it('adds the ticked players of "Find players" after a confirmation, and a found player with one click', async () => {
+        const { dm, app } = setup();
+        const dot = 'assistant.0.satellites.Dot.controls.speaker.url';
+        /** @type {any[]} */
+        let groups = [];
+        /** @type {any[]} */
+        const planned = [];
+        /** @type {any[]} */
+        const writes = [];
+        Object.assign(app, {
+            playerGroups: async () => ({ free: groups, taken: [] }),
+            planRows: async ids => {
+                planned.push(ids);
+                return ids.includes('assistant.0.satellites.Kitchen.controls.player.url')
+                    ? { rows: [], added: [] }
+                    : { rows: [{ name: 'Dot', urlState: dot }], added: ['Dot'] };
+            },
+            writeRows: async rows => {
+                if (app.failWrite) {
+                    throw new Error('no rights');
+                }
+                writes.push(rows);
+            },
+        });
+        /** @type {any[]} */
+        const shown = [];
+        const ctx = (form, ok = true) => ({
+            showForm: async () => form,
+            showMessage: async m => shown.push(['message', m]),
+            showConfirmation: async m => (shown.push(['confirm', m]), ok),
+        });
+        const find = /** @type {any} */ (dm.getInstanceInfo().actions?.find(a => a.id === 'findPlayers'));
+        // nothing new
+        assert.deepEqual(await find.handler(ctx(undefined)), { refresh: false });
+        assert.match(shown[0][1].en, /^Every player of ioBroker\.assistant/);
+        groups = [{ ids: [dot], sameAs: '' }];
+        // cancelled, then nothing ticked
+        await find.handler(ctx(undefined));
+        assert.equal(shown.length, 1, 'cancelled: no message');
+        await find.handler(ctx({ g0_0: false }));
+        assert.equal(shown[1][1].en, 'No player was ticked, nothing was added.');
+        // ticked, confirmation declined, then accepted
+        await find.handler(ctx({ g0_0: true }, false));
+        assert.deepEqual(writes, []);
+        await find.handler(ctx({ g0_0: true }));
+        assert.match(shown[shown.length - 1][1].en, /^Add to the player table: Dot\. The instance restarts/);
+        assert.deepEqual(writes, [[{ name: 'Dot', urlState: dot }]]);
+        assert.deepEqual(planned[planned.length - 1], [dot]);
+        // the write fails: said in the dialog
+        app.failWrite = true;
+        await find.handler(ctx({ g0_0: true }));
+        assert.equal(shown[shown.length - 1][1].en, 'Could not write the player table: no rights');
+        app.failWrite = false;
+
+        // the card of a found player: "take over" adds that player only
+        app.running.get('kitchen').t = { ...kitchen, discovered: true };
+        /** @type {any[]} */
+        const cards = [];
+        await dm.loadDevices(/** @type {any} */ ({ setTotalDevices() {}, addDevice: c => cards.push(c) }));
+        const take = cards.find(c => c.id === 'targets.kitchen').actions.find(a => a.id === 'takeOver');
+        assert.ok(!cards.find(c => c.id === 'targets.cinema').actions.some(a => a.id === 'takeOver'));
+        assert.deepEqual(await take.handler('targets.kitchen', ctx(undefined)), { refresh: 'none' });
+        assert.deepEqual(planned[planned.length - 1], [kitchen.urlState]);
+        assert.equal(shown[shown.length - 1][1].en, 'These players are already in the player table.');
     });
 });

@@ -75,7 +75,21 @@ kept in the station's object and used until the URL in the settings changes — 
 **Device Manager** — the tab _Devices_ of the settings (and the tab _Devices_ of the admin, which may have to be switched on with _Filter menu_) shows a card per player: radio on/off (resume / stop), the station,
 the volume, now playing, the sleep timer, previous and next; below it the stream, the next wake-up and the last titles.
 The button _Wake-up radio_ of a card opens a form with the time, the weekdays and the station. The instance action
-checks the favourites.
+_Check the favourite stations_ checks them.
+
+Players are taken into the player table (tab _Players_) from here with one click:
+
+- a player of the automatic search has _Take the found player into the player table_, which writes a row for it;
+- the instance action _Find players_ lists the players of ioBroker.assistant and ioBroker.satellite-display that are
+  not in the player table yet (the found ones too), each with a checkbox; the ticked ones get a row after a
+  confirmation. A satellite that both adapters know (the same address in `native.esphome` of ioBroker.assistant and
+  `native.host` of ioBroker.satellite-display) is one device: a line says so above its two play URL states, only one
+  of them is taken, and it is listed apart, needing no row, when a row already plays on it through the other adapter.
+
+A new row has only the name of the player and its play URL state; the preset fills the rest, and a satellite without a
+display (an Echo Dot, for example, without `controls.media_title`) gets `-` in the title state. The instance restarts
+with the new rows: close the settings without saving and open them again. A row with the other play URL state of a
+found device (the satellite instead of the panel) now stands for that device, so it no longer plays twice.
 
 **Multiroom** — the message `play` with `targets: ["kitchen", "bath"]` (or a `room` and `all: true`) plays a station on
 several players at once. Players of the same format (all ESPHome satellites: FLAC 48 kHz mono) share one connection
@@ -192,6 +206,13 @@ Nothing else is sent.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (sadam6752-tech) Tab Devices: players are taken into the player table with one click; "Find players" has a
+  checkbox per player, and a player of the automatic search has "Take the found player into the player table"
+- (sadam6752-tech) A row with the satellite of a found panel (or the other way round) is that device: it is no longer
+  found a second time
 
 ### 0.0.7 (2026-12-08)
 

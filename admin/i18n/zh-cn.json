@@ -45,7 +45,7 @@
     "Show the cover of the playing song (looked up in the iTunes Search API: artist and title go to Apple)": "显示正在播放歌曲的封面（在 iTunes Search API 中查找：艺术家和标题会发送给 Apple）",
     "Check the favourite stations once a day; a station of radio-browser.info that does not answer gets its new URL from there": "每天检查一次收藏的电台；来自 radio-browser.info 但无响应的电台会从那里获取新的 URL",
     "Devices": "设备",
-    "The players of this instance: radio on or off, station, volume, now playing, sleep timer, previous and next; the details show the stream, the next wake-up and the last titles. Add or change players in the tab Players. The instance must run.": "此实例的播放器：收音机开关、电台、音量、正在播放、睡眠定时器、上一个和下一个电台；详细信息显示流、下次唤醒和最近的曲目。在“播放器”选项卡中添加或更改播放器。实例必须正在运行。",
+    "The players of this instance: radio on or off, station, volume, now playing, sleep timer, previous and next; the details show the stream, the next wake-up and the last titles. Add or change players in the tab Players. \"Find players\" lists the players of ioBroker.assistant and ioBroker.satellite-display that are not in the player table yet, a found player has \"Take the found player into the player table\"; both add a row with one click. The instance must run.": "此实例的播放器：收音机开关、电台、音量、正在播放、睡眠定时器、上一个和下一个电台；详细信息显示流、下次唤醒和最近的曲目。在“播放器”选项卡中添加或更改播放器。“查找播放器”列出尚未在播放器表中的 ioBroker.assistant 和 ioBroker.satellite-display 播放器，找到的播放器有“将找到的播放器加入播放器表”；两者都只需单击一次即可添加一行。实例必须正在运行。",
     "Wake-up radio": "收音机闹钟",
     "Wake-up volume (%)": "唤醒音量 (%)",
     "Volume rise (minutes)": "音量渐强（分钟）",

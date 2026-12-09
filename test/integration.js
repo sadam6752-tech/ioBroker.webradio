@@ -519,8 +519,9 @@ tests.integration(path.join(__dirname, '..'), {
                 this.timeout(30_000);
                 const info = await send('dm:instanceInfo', {});
                 assert.equal(info.error, undefined, JSON.stringify(info));
-                assert.ok(
-                    info.actions.some(a => a.id === 'checkStations'),
+                assert.deepEqual(
+                    info.actions.map(a => a.id),
+                    ['findPlayers', 'checkStations'],
                     JSON.stringify(info),
                 );
             });

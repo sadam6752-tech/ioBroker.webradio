@@ -15,6 +15,8 @@ const {
     parseStopValue,
     urlStateChoices,
     customIds,
+    groupPlayers,
+    addRows,
 } = require('../../lib/config');
 
 /**
@@ -300,6 +302,68 @@ describe('helpers', () => {
                 /** @type {any} */ ({ a: { common: { custom: { 'history.0': {} } } }, b: { common: { custom: {} } } }),
             ),
             ['a'],
+        );
+    });
+
+    it('groups the players without a row by device, and marks a device a row plays on through the other adapter', () => {
+        const sat = id => `assistant.0.satellites.${id}.controls.speaker.url`;
+        const panel = id => `satellite-display.0.satellites.${id}.media.url`;
+        const { free, taken } = groupPlayers(
+            [
+                { id: sat('Bad'), host: 'bad.local' },
+                { id: panel('Bad'), host: 'BAD.local' },
+                { id: sat('Dot'), host: '' },
+                { id: sat('Kitchen'), host: 'kitchen.local' },
+                { id: panel('Kitchen'), host: 'kitchen.local' },
+                { id: sat('Office'), host: 'office.local' },
+            ],
+            [
+                { id: panel('Kitchen'), host: 'kitchen.local' },
+                { id: sat('Office'), host: 'office.local' },
+            ],
+        );
+        assert.deepEqual(free, [
+            { ids: [sat('Bad'), panel('Bad')], sameAs: '' },
+            { ids: [sat('Dot')], sameAs: '' },
+        ]);
+        assert.deepEqual(taken, [{ ids: [sat('Kitchen')], sameAs: panel('Kitchen') }]);
+    });
+
+    it('adds rows for taken-over players: the preset fills them, "-" for a missing title, no doubles', () => {
+        const rows = [{ enabled: true, name: 'Dot', urlState: 'dune-hd-remote.0.media.playUrl' }];
+        const { rows: all, added } = addRows(rows, [
+            { name: 'Dot', urlState: 'assistant.0.satellites.Dot.controls.speaker.url', noTitle: true },
+            { name: '', urlState: 'satellite-display.0.satellites.Bad.media.url' },
+            { name: 'Again', urlState: 'dune-hd-remote.0.media.playUrl' },
+            { name: 'Empty', urlState: '' },
+        ]);
+        assert.deepEqual(added, ['Dot 2', 'Bad']);
+        assert.equal(all.length, 3);
+        assert.deepEqual(all[1], {
+            enabled: true,
+            name: 'Dot 2',
+            urlState: 'assistant.0.satellites.Dot.controls.speaker.url',
+            stream: 'auto',
+            stopState: '',
+            stopValue: '',
+            volumeState: '',
+            titleState: '-',
+        });
+        assert.equal(all[2].titleState, '');
+        assert.equal(rows.length, 1, 'the old table stays as it was');
+        assert.deepEqual(addRows(undefined, []), { rows: [], added: [] });
+    });
+
+    it('takes a row with the other play URL state of a found device as that device, not as a second player', () => {
+        const panel = 'satellite-display.0.satellites.Bad.media.url';
+        const sat = 'assistant.0.satellites.Bad.controls.speaker.url';
+        const { targets } = buildTargets(
+            [{ enabled: true, name: 'Bath', urlState: sat }],
+            [{ name: 'Bad', urlState: panel, aliases: [sat] }],
+        );
+        assert.deepEqual(
+            targets.map(t => [t.name, t.urlState, t.aliases, t.discovered]),
+            [['Bath', sat, [panel], false]],
         );
     });
 });

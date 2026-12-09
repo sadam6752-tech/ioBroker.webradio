@@ -47,6 +47,10 @@ const {
     streamHost,
     customIds,
     urlStateChoices,
+    groupPlayers,
+    addRows,
+    presetFor,
+    nameOf,
 } = require('./lib/config');
 
 /**
@@ -410,6 +414,146 @@ class Webradio extends utils.Adapter {
             this.log.warn(`Search for players failed: ${e.message}`);
             return [];
         }
+    }
+
+    /**
+     * The address of a satellite device (native.esphome of ioBroker.assistant, native.host of
+     * ioBroker.satellite-display).
+     *
+     * @param {string} urlState - Play URL state
+     * @param {Map<string, string>} cache - Addresses read so far, by device
+     * @returns {Promise<string>} Address, '' = none or another adapter
+     */
+    async hostOf(urlState, cache) {
+        const device = presetFor(urlState).device;
+        if (!device) {
+            return '';
+        }
+        if (!cache.has(device)) {
+            let host = '';
+            try {
+                const native = (await this.getForeignObjectAsync(device))?.native || {};
+                host = String(native.esphome || native.host || '').trim();
+            } catch {
+                host = '';
+            }
+            cache.set(device, host);
+        }
+        return cache.get(device) || '';
+    }
+
+    /**
+     * The players of ioBroker.assistant and ioBroker.satellite-display that no row of the player table has (tab
+     * Devices, "Find players"), one device (same address) together; the players of the automatic search are among them.
+     *
+     * @returns {Promise<ReturnType<typeof groupPlayers>>} Devices without a row, and those a row already plays on
+     *   through the other adapter
+     */
+    async playerGroups() {
+        const rows = Array.isArray(this.config.targets)
+            ? this.config.targets
+            : Object.values(this.config.targets || {});
+        const usedIds = [...new Set(rows.map(row => String(row?.urlState || '').trim()).filter(Boolean))];
+        /** @type {Map<string, string>} */
+        const hosts = new Map();
+        const ids = [];
+        for (const pattern of [
+            'assistant.*.satellites.*.controls.*.url',
+            'satellite-display.*.satellites.*.media.url',
+        ]) {
+            try {
+                const objects = (await this.getForeignObjectsAsync(pattern, 'state')) || {};
+                ids.push(...Object.keys(objects).filter(id => objects[id]?.common?.role === 'media.url'));
+            } catch (e) {
+                this.log.debug(`Search for players (${pattern}) failed: ${e.message}`);
+            }
+        }
+        const players = [];
+        for (const id of new Set(ids)) {
+            players.push({ id, host: await this.hostOf(id, hosts) });
+        }
+        const used = [];
+        for (const id of usedIds) {
+            used.push({ id, host: await this.hostOf(id, hosts) });
+        }
+        return groupPlayers(players, used);
+    }
+
+    /**
+     * @param {string} urlState - Play URL state of a player
+     * @returns {Promise<boolean>} Its preset names a title state that does not exist (a satellite without a display)
+     */
+    async noTitleFor(urlState) {
+        const title = presetFor(urlState).titleState;
+        if (!title) {
+            return false;
+        }
+        try {
+            return !(await this.getForeignObjectAsync(title));
+        } catch {
+            return false;
+        }
+    }
+
+    /**
+     * The name of a player for a new row: the name it runs with (found by the automatic search), else the name of the
+     * satellite in ioBroker.assistant or ioBroker.satellite-display, else the part of the id before the state.
+     *
+     * @param {string} urlState - Play URL state
+     * @returns {Promise<string>} Name
+     */
+    async playerNameOf(urlState) {
+        const running = this.byUrlState.get(urlState);
+        if (running?.t.urlState === urlState) {
+            return running.t.name;
+        }
+        const device = presetFor(urlState).device;
+        if (device) {
+            try {
+                const name = nameOf((await this.getForeignObjectAsync(device))?.common?.name).trim();
+                if (name) {
+                    return name;
+                }
+            } catch {
+                // the id is enough
+            }
+            return device.split('.').pop() || urlState;
+        }
+        return urlState.split('.').slice(-3, -2)[0] || urlState;
+    }
+
+    /**
+     * The player table with players taken over from the tab Devices.
+     *
+     * @param {string[]} urlStates - Play URL states to add
+     * @returns {Promise<{rows: Array<Record<string, unknown>>, added: string[]}>} The new table and the added names
+     */
+    async planRows(urlStates) {
+        const adds = [];
+        for (const urlState of urlStates) {
+            adds.push({
+                name: await this.playerNameOf(urlState),
+                urlState,
+                noTitle: await this.noTitleFor(urlState),
+            });
+        }
+        return addRows(this.config.targets, adds);
+    }
+
+    /**
+     * Writes the player table into the settings of the instance; js-controller restarts the instance.
+     *
+     * @param {Array<Record<string, unknown>>} rows - All rows
+     */
+    async writeRows(rows) {
+        const id = `system.adapter.${this.namespace}`;
+        const obj = await this.getForeignObjectAsync(id);
+        if (!obj) {
+            throw new Error(`${id} not found`);
+        }
+        obj.native.targets = rows;
+        this.log.info(`Player table changed in the tab Devices (${rows.length} rows); the instance restarts`);
+        await this.setForeignObjectAsync(id, obj);
     }
 
     /**
