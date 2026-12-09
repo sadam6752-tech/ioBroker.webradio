@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "webradio",
-        "version": "0.0.7",
+        "version": "0.0.8",
         "news": {
+            "0.0.8": {
+                "en": "Tab Devices: players are taken into the player table with one click (\"Find players\" with a checkbox per player, \"Take the found player into the player table\" on a found player); a row with the satellite of a found panel no longer plays that device twice",
+                "de": "Reiter Geräte: Player werden mit einem Klick in die Player-Tabelle übernommen („Player suchen“ mit einem Häkchen pro Player, „Gefundenen Player in die Player-Tabelle übernehmen“ bei einem gefundenen Player); eine Zeile mit dem Satelliten eines gefundenen Panels spielt dieses Gerät nicht mehr doppelt",
+                "ru": "Вкладка «Устройства»: плееры переносятся в таблицу плееров одним щелчком («Найти плееры» с галочкой для каждого плеера, «Перенести найденный плеер в таблицу плееров» у найденного плеера); строка с сателлитом найденной панели больше не запускает это устройство дважды",
+                "pt": "Separador Dispositivos: os leitores passam para a tabela de leitores com um clique (\"Procurar leitores\" com uma caixa por leitor, \"Passar o leitor encontrado para a tabela de leitores\" num leitor encontrado); uma linha com o satélite de um painel encontrado já não toca esse dispositivo duas vezes",
+                "nl": "Tabblad Apparaten: spelers worden met één klik in de spelertabel overgenomen (\"Spelers zoeken\" met een vinkje per speler, \"Gevonden speler in de spelertabel overnemen\" bij een gevonden speler); een rij met de satelliet van een gevonden paneel speelt dat apparaat niet meer dubbel",
+                "fr": "Onglet Appareils : les lecteurs sont repris dans le tableau des lecteurs en un clic (« Chercher des lecteurs » avec une case par lecteur, « Reprendre le lecteur trouvé dans le tableau des lecteurs » sur un lecteur trouvé) ; une ligne avec le satellite d'un panneau trouvé ne lit plus cet appareil deux fois",
+                "it": "Scheda Dispositivi: i lettori vengono ripresi nella tabella dei lettori con un clic (\"Cerca lettori\" con una casella per lettore, \"Riprendi il lettore trovato nella tabella dei lettori\" su un lettore trovato); una riga con il satellite di un pannello trovato non riproduce più quel dispositivo due volte",
+                "es": "Pestaña Dispositivos: los reproductores pasan a la tabla de reproductores con un clic (\"Buscar reproductores\" con una casilla por reproductor, \"Pasar el reproductor encontrado a la tabla de reproductores\" en un reproductor encontrado); una fila con el satélite de un panel encontrado ya no reproduce ese dispositivo dos veces",
+                "pl": "Zakładka Urządzenia: odtwarzacze trafiają do tabeli odtwarzaczy jednym kliknięciem („Znajdź odtwarzacze” z polem wyboru dla każdego, „Przenieś znaleziony odtwarzacz do tabeli odtwarzaczy” przy znalezionym odtwarzaczu); wiersz z satelitą znalezionego panelu nie odtwarza już tego urządzenia podwójnie",
+                "uk": "Вкладка «Пристрої»: плеєри переносяться до таблиці плеєрів одним клацанням («Знайти плеєри» з позначкою для кожного плеєра, «Перенести знайдений плеєр у таблицю плеєрів» у знайденого плеєра); рядок із сателітом знайденої панелі більше не запускає цей пристрій двічі",
+                "zh-cn": "“设备”选项卡：一键将播放器加入播放器表（“查找播放器”为每个播放器提供复选框，找到的播放器有“将找到的播放器加入播放器表”）；包含已找到面板之卫星的行不再重复播放该设备"
+            },
             "0.0.7": {
                 "en": "Shared media commands of the ioBroker.assistant catalog (media.getPlayers, media.search, media.play, media.nowPlaying): the assistant and AI agents find webradio among the other players; the old commands stay as they are",
                 "de": "Gemeinsame Medienbefehle des Katalogs von ioBroker.assistant (media.getPlayers, media.search, media.play, media.nowPlaying): der Assistent und KI-Agenten finden webradio unter den anderen Playern; die alten Befehle bleiben, wie sie sind",
@@ -80,19 +93,6 @@
                 "pl": "Duże logo stacji są zmniejszane zamiast pomijane; wznowienie ostatniej stacji, następna i poprzednia ulubiona; wyłącznik czasowy ze ściszaniem głośności; nowe przyciski w widżecie vis",
                 "uk": "Великі логотипи станцій зменшуються, а не пропускаються; увімкнення останньої станції, наступна й попередня з улюблених; таймер сну з плавним зниженням гучності; нові кнопки у віджеті vis",
                 "zh-cn": "大型电台台标会被缩小而不是被省略；继续播放上一个电台、下一个和上一个收藏；带音量渐弱的睡眠定时器；vis 小部件中的新按钮"
-            },
-            "0.0.1": {
-                "en": "First version: favourite stations with logos, search in radio-browser.info, players found automatically, stream proxy with ffmpeg and ICY titles, playlists and HLS, vis widget \"Radio\", help for AI agents",
-                "de": "Erste Version: Lieblingssender mit Logos, Suche in radio-browser.info, automatisch gefundene Player, Stream-Proxy mit ffmpeg und ICY-Titeln, Playlists und HLS, vis-Widget \"Radio\", Hilfe für KI-Agenten",
-                "ru": "Первая версия: избранные станции с логотипами, поиск в radio-browser.info, автоматически найденные плееры, прокси потоков с ffmpeg и ICY-названиями, плейлисты и HLS, виджет vis «Radio», справка для ИИ-агентов",
-                "pt": "Primeira versão: estações favoritas com logótipos, pesquisa no radio-browser.info, leitores encontrados automaticamente, proxy de streams com ffmpeg e títulos ICY, listas de reprodução e HLS, widget vis \"Radio\", ajuda para agentes de IA",
-                "nl": "Eerste versie: favoriete zenders met logo's, zoeken in radio-browser.info, automatisch gevonden spelers, streamproxy met ffmpeg en ICY-titels, afspeellijsten en HLS, vis-widget \"Radio\", hulp voor AI-agenten",
-                "fr": "Première version : stations favorites avec logos, recherche dans radio-browser.info, lecteurs trouvés automatiquement, proxy de flux avec ffmpeg et titres ICY, listes de lecture et HLS, widget vis « Radio », aide pour les agents IA",
-                "it": "Prima versione: stazioni preferite con loghi, ricerca in radio-browser.info, lettori trovati automaticamente, proxy dei flussi con ffmpeg e titoli ICY, playlist e HLS, widget vis \"Radio\", aiuto per agenti IA",
-                "es": "Primera versión: emisoras favoritas con logotipos, búsqueda en radio-browser.info, reproductores encontrados automáticamente, proxy de streams con ffmpeg y títulos ICY, listas de reproducción y HLS, widget de vis \"Radio\", ayuda para agentes de IA",
-                "pl": "Pierwsza wersja: ulubione stacje z logo, wyszukiwanie w radio-browser.info, automatycznie wykrywane odtwarzacze, proxy strumieni z ffmpeg i tytułami ICY, playlisty i HLS, widżet vis \"Radio\", pomoc dla agentów AI",
-                "uk": "Перша версія: улюблені станції з логотипами, пошук у radio-browser.info, автоматично знайдені плеєри, проксі потоків з ffmpeg і ICY-назвами, плейлисти та HLS, віджет vis «Radio», довідка для ШІ-агентів",
-                "zh-cn": "第一个版本：带台标的收藏电台、在 radio-browser.info 中搜索、自动发现的播放器、使用 ffmpeg 和 ICY 标题的流代理、播放列表和 HLS、vis 小部件“Radio”、面向 AI 代理的帮助"
             }
         },
         "titleLang": {
