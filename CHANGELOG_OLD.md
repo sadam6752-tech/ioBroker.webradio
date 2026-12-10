@@ -1,5 +1,9 @@
 # Older changes
 
+### 0.0.4 (2026-11-26)
+
+- Set the wake-up radio without scripts: a form in the Device Manager card and an alarm panel in the vis widget
+
 ### 0.0.3 (2026-11-25)
 
 - Cover of the playing song from the iTunes Search API (setting, on by default; artist and title go to Apple)

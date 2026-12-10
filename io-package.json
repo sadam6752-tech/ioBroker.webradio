@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "webradio",
-        "version": "0.0.8",
+        "version": "0.0.9",
         "news": {
+            "0.0.9": {
+                "en": "AirPlay outputs of ioBroker.airplay-receiver (0.2.1 or newer) are players: a preset for stop and volume, so the volume of webradio reaches the speaker; found by the automatic search and by \"Find players\"",
+                "de": "AirPlay-Ausgänge von ioBroker.airplay-receiver (0.2.1 oder neuer) sind Player: eine Voreinstellung für Stopp und Lautstärke, damit die Lautstärke von webradio den Lautsprecher erreicht; gefunden von der automatischen Suche und von „Player suchen“",
+                "ru": "Выходы AirPlay из ioBroker.airplay-receiver (0.2.1 или новее) стали плеерами: пресет для стопа и громкости, так что громкость webradio доходит до колонки; их находят автоматический поиск и «Найти плееры»",
+                "pt": "As saídas AirPlay do ioBroker.airplay-receiver (0.2.1 ou mais recente) são leitores: uma predefinição para parar e volume, para que o volume do webradio chegue ao altifalante; encontradas pela pesquisa automática e por \"Procurar leitores\"",
+                "nl": "AirPlay-uitgangen van ioBroker.airplay-receiver (0.2.1 of nieuwer) zijn spelers: een voorinstelling voor stop en volume, zodat het volume van webradio de luidspreker bereikt; gevonden door het automatisch zoeken en door \"Spelers zoeken\"",
+                "fr": "Les sorties AirPlay d'ioBroker.airplay-receiver (0.2.1 ou plus récent) sont des lecteurs : un préréglage pour l'arrêt et le volume, pour que le volume de webradio atteigne l'enceinte ; trouvées par la recherche automatique et par « Chercher des lecteurs »",
+                "it": "Le uscite AirPlay di ioBroker.airplay-receiver (0.2.1 o successivo) sono lettori: una preimpostazione per stop e volume, così il volume di webradio arriva all'altoparlante; trovate dalla ricerca automatica e da \"Cerca lettori\"",
+                "es": "Las salidas AirPlay de ioBroker.airplay-receiver (0.2.1 o posterior) son reproductores: un ajuste predefinido para parar y volumen, así el volumen de webradio llega al altavoz; encontradas por la búsqueda automática y por \"Buscar reproductores\"",
+                "pl": "Wyjścia AirPlay z ioBroker.airplay-receiver (0.2.1 lub nowszy) są odtwarzaczami: ustawienie wstępne dla stopu i głośności, więc głośność webradio dociera do głośnika; znajdowane przez automatyczne wyszukiwanie i przez „Znajdź odtwarzacze”",
+                "uk": "Виходи AirPlay з ioBroker.airplay-receiver (0.2.1 або новіше) стали плеєрами: пресет для стопу й гучності, тож гучність webradio доходить до колонки; їх знаходять автоматичний пошук і «Знайти плеєри»",
+                "zh-cn": "ioBroker.airplay-receiver（0.2.1 或更新版本）的 AirPlay 输出成为播放器：带有停止和音量的预设，webradio 的音量可传到扬声器；可由自动搜索和“查找播放器”找到"
+            },
             "0.0.8": {
                 "en": "Tab Devices: players are taken into the player table with one click (\"Find players\" with a checkbox per player, \"Take the found player into the player table\" on a found player); a row with the satellite of a found panel no longer plays that device twice",
                 "de": "Reiter Geräte: Player werden mit einem Klick in die Player-Tabelle übernommen („Player suchen“ mit einem Häkchen pro Player, „Gefundenen Player in die Player-Tabelle übernehmen“ bei einem gefundenen Player); eine Zeile mit dem Satelliten eines gefundenen Panels spielt dieses Gerät nicht mehr doppelt",
@@ -80,19 +93,6 @@
                 "pl": "Okładka odtwarzanego utworu (iTunes), historia utworów, codzienne sprawdzanie ulubionych, multiroom, radiobudzik z narastaniem głośności, karty w Device Manager, import i eksport ulubionych; zatrzymanie na samym odtwarzaczu jest rozpoznawane",
                 "uk": "Обкладинка пісні, що грає (iTunes), історія треків, щоденна перевірка улюблених, мультирум, радіобудильник із наростанням гучності, картки в Device Manager, імпорт і експорт улюблених; зупинка на самому плеєрі розпізнається",
                 "zh-cn": "正在播放歌曲的封面（iTunes）、曲目历史、每日检查收藏电台、多房间播放、音量渐强的收音机闹钟、Device Manager 卡片、收藏电台的导入和导出；可识别在播放器上直接停止"
-            },
-            "0.0.2": {
-                "en": "Large station logos are scaled down instead of left out; resume the last station, next and previous favourite; sleep timer with volume fade-out; new buttons in the vis widget",
-                "de": "Große Senderlogos werden verkleinert statt weggelassen; letzten Sender fortsetzen, nächster und vorheriger Lieblingssender; Schlaftimer mit Ausblenden der Lautstärke; neue Tasten im vis-Widget",
-                "ru": "Большие логотипы станций уменьшаются, а не пропускаются; включение последней станции, следующая и предыдущая из избранного; таймер сна с плавным снижением громкости; новые кнопки в виджете vis",
-                "pt": "Logótipos grandes das estações são reduzidos em vez de omitidos; retomar a última estação, favorita seguinte e anterior; temporizador para dormir com redução gradual do volume; novos botões no widget vis",
-                "nl": "Grote zenderlogo's worden verkleind in plaats van weggelaten; laatste zender hervatten, volgende en vorige favoriet; slaaptimer met uitfaden van het volume; nieuwe knoppen in de vis-widget",
-                "fr": "Les grands logos des stations sont réduits au lieu d'être omis ; reprise de la dernière station, favorite suivante et précédente ; minuterie de sommeil avec baisse progressive du volume ; nouveaux boutons dans le widget vis",
-                "it": "I loghi grandi delle stazioni vengono ridotti invece di essere omessi; riprendi l'ultima stazione, preferita successiva e precedente; timer di spegnimento con dissolvenza del volume; nuovi pulsanti nel widget vis",
-                "es": "Los logotipos grandes de las emisoras se reducen en lugar de omitirse; reanudar la última emisora, favorita siguiente y anterior; temporizador de apagado con bajada gradual del volumen; nuevos botones en el widget de vis",
-                "pl": "Duże logo stacji są zmniejszane zamiast pomijane; wznowienie ostatniej stacji, następna i poprzednia ulubiona; wyłącznik czasowy ze ściszaniem głośności; nowe przyciski w widżecie vis",
-                "uk": "Великі логотипи станцій зменшуються, а не пропускаються; увімкнення останньої станції, наступна й попередня з улюблених; таймер сну з плавним зниженням гучності; нові кнопки у віджеті vis",
-                "zh-cn": "大型电台台标会被缩小而不是被省略；继续播放上一个电台、下一个和上一个收藏；带音量渐弱的睡眠定时器；vis 小部件中的新按钮"
             }
         },
         "titleLang": {
