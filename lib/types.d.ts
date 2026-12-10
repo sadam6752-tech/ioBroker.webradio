@@ -29,7 +29,7 @@ export interface Station {
 }
 
 /** Kind of player */
-export type TargetKind = 'assistant' | 'satellite-display' | 'dune' | 'custom';
+export type TargetKind = 'assistant' | 'satellite-display' | 'airplay' | 'dune' | 'custom';
 
 /** A player that takes a URL */
 export interface Target {

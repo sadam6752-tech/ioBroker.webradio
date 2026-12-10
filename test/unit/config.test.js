@@ -90,6 +90,41 @@ describe('players', () => {
         assert.equal(presetFor('sonos.0.root.x.url').kind, 'custom');
     });
 
+    it('knows the preset of an AirPlay output of ioBroker.airplay-receiver: stop button, volume, station URL', () => {
+        const out = presetFor('airplay-receiver.0.outputs.jbl_bar_800mk2.url');
+        assert.deepEqual(out, {
+            kind: 'airplay',
+            stopState: 'airplay-receiver.0.outputs.jbl_bar_800mk2.stop',
+            stopValue: true,
+            volumeState: 'airplay-receiver.0.outputs.jbl_bar_800mk2.volume',
+            titleState: '',
+            titleBytes: 0,
+            device: 'airplay-receiver.0.outputs.jbl_bar_800mk2',
+        });
+        assert.equal(presetFor('airplay-receiver.1.outputs.vsx-921.volume').kind, 'custom', 'only the url state');
+        const [t] = buildTargets([
+            { enabled: true, name: 'JBL Bar', urlState: 'airplay-receiver.0.outputs.jbl_bar_800mk2.url' },
+        ]).targets;
+        assert.equal(t.volumeState, 'airplay-receiver.0.outputs.jbl_bar_800mk2.volume');
+        assert.equal(t.stopState, 'airplay-receiver.0.outputs.jbl_bar_800mk2.stop');
+        assert.deepEqual(streamFor(t), { direct: true }, 'the output fetches the station itself');
+    });
+
+    it('finds the AirPlay outputs, named after their channel, each a device of its own', () => {
+        const channel = name => /** @type {any} */ ({ type: 'channel', common: { name, desc: 'x@y' }, native: {} });
+        const objects = {
+            'airplay-receiver.0.outputs.vsx-921': channel('VSX-921'),
+            'airplay-receiver.0.outputs.vsx-921.url': state('media.url'),
+            'airplay-receiver.0.outputs.vsx-921.stop': state('button.stop'),
+            'airplay-receiver.0.outputs.onkyo-arbeit': channel('Onkyo-Arbeit'),
+            'airplay-receiver.0.outputs.onkyo-arbeit.url': state('media.url'),
+        };
+        assert.deepEqual(discoverTargets(objects), [
+            { name: 'Onkyo-Arbeit', urlState: 'airplay-receiver.0.outputs.onkyo-arbeit.url', aliases: [] },
+            { name: 'VSX-921', urlState: 'airplay-receiver.0.outputs.vsx-921.url', aliases: [] },
+        ]);
+    });
+
     it('finds satellites and panels; a satellite that is a panel too is taken once, as the panel', () => {
         const objects = {
             'assistant.0.satellites.Gast': device('Gast', { esphome: '192.0.2.46' }),

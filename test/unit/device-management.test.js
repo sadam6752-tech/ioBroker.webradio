@@ -122,6 +122,20 @@ describe('Device Manager', () => {
         const noVolume = cardOf(dune, { ns: 'webradio.0', stations });
         assert.ok(!noVolume.controls.some(c => c.id === 'volume'), 'no volume state, no slider');
         assert.equal(/** @type {any} */ (noVolume.model).en, 'Dune HD');
+        // an AirPlay output of ioBroker.airplay-receiver: its own group, the volume slider through the preset
+        const jbl = cardOf(
+            /** @type {any} */ ({
+                id: 'jbl_bar',
+                name: 'JBL Bar',
+                kind: 'airplay',
+                urlState: 'airplay-receiver.0.outputs.jbl_bar_800mk2.url',
+                volumeState: 'airplay-receiver.0.outputs.jbl_bar_800mk2.volume',
+            }),
+            { ns: 'webradio.0', stations },
+        );
+        assert.ok(jbl.controls.some(c => c.id === 'volume'));
+        assert.equal(/** @type {any} */ (jbl.model).en, 'AirPlay output (ioBroker.airplay-receiver)');
+        assert.equal(jbl.group?.key, 'airplay');
     });
 
     it('shows the play state, the stream, the next wake-up and the last titles below the card', () => {

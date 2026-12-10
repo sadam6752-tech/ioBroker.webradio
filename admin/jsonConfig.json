@@ -210,7 +210,7 @@
             "items": {
                 "autoDiscover": {
                     "type": "checkbox",
-                    "label": "Find satellites of ioBroker.assistant and panels of ioBroker.satellite-display by themselves",
+                    "label": "Find satellites of ioBroker.assistant, panels of ioBroker.satellite-display and AirPlay outputs of ioBroker.airplay-receiver by themselves",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,
@@ -322,7 +322,7 @@
             "items": {
                 "_devicesIntro": {
                     "type": "staticText",
-                    "text": "The players of this instance: radio on or off, station, volume, now playing, sleep timer, previous and next; the details show the stream, the next wake-up and the last titles. Add or change players in the tab Players. \"Find players\" lists the players of ioBroker.assistant and ioBroker.satellite-display that are not in the player table yet, a found player has \"Take the found player into the player table\"; both add a row with one click. The instance must run.",
+                    "text": "The players of this instance: radio on or off, station, volume, now playing, sleep timer, previous and next; the details show the stream, the next wake-up and the last titles. Add or change players in the tab Players. \"Find players\" lists the players of ioBroker.assistant, ioBroker.satellite-display and ioBroker.airplay-receiver that are not in the player table yet, a found player has \"Take the found player into the player table\"; both add a row with one click. The instance must run.",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,

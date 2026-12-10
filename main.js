@@ -373,7 +373,7 @@ class Webradio extends utils.Adapter {
      * Objects of every instance of an adapter below a prefix.
      *
      * @param {string} adapter - Adapter name
-     * @param {'state' | 'device'} type - Object type
+     * @param {'state' | 'device' | 'channel'} type - Object type
      * @returns {Promise<Record<string, ioBroker.Object>>} Objects
      */
     async objectsOf(adapter, type) {
@@ -392,7 +392,8 @@ class Webradio extends utils.Adapter {
     }
 
     /**
-     * Satellites of ioBroker.assistant and panels of ioBroker.satellite-display.
+     * Satellites of ioBroker.assistant, panels of ioBroker.satellite-display and AirPlay outputs of
+     * ioBroker.airplay-receiver.
      *
      * @returns {Promise<Array<{name: string, urlState: string}>>} Rows
      */
@@ -400,14 +401,18 @@ class Webradio extends utils.Adapter {
         try {
             /** @type {Record<string, ioBroker.Object>} */
             const objects = {};
-            for (const adapter of ['assistant', 'satellite-display']) {
+            for (const adapter of ['assistant', 'satellite-display', 'airplay-receiver']) {
                 const states = await this.objectsOf(adapter, 'state');
                 for (const [id, obj] of Object.entries(states)) {
                     if (obj.common?.role === 'media.url') {
                         objects[id] = obj;
                     }
                 }
-                Object.assign(objects, await this.objectsOf(adapter, 'device'));
+                // the name: the device of a satellite, the channel of an AirPlay output
+                Object.assign(
+                    objects,
+                    await this.objectsOf(adapter, adapter === 'airplay-receiver' ? 'channel' : 'device'),
+                );
             }
             return discoverTargets(objects);
         } catch (e) {
@@ -443,7 +448,7 @@ class Webradio extends utils.Adapter {
     }
 
     /**
-     * The players of ioBroker.assistant and ioBroker.satellite-display that no row of the player table has (tab
+     * The players of ioBroker.assistant, ioBroker.satellite-display and ioBroker.airplay-receiver that no row of the player table has (tab
      * Devices, "Find players"), one device (same address) together; the players of the automatic search are among them.
      *
      * @returns {Promise<ReturnType<typeof groupPlayers>>} Devices without a row, and those a row already plays on
@@ -460,6 +465,7 @@ class Webradio extends utils.Adapter {
         for (const pattern of [
             'assistant.*.satellites.*.controls.*.url',
             'satellite-display.*.satellites.*.media.url',
+            'airplay-receiver.*.outputs.*.url',
         ]) {
             try {
                 const objects = (await this.getForeignObjectsAsync(pattern, 'state')) || {};

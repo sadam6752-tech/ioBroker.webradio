@@ -16,6 +16,9 @@ The adapter keeps a list of favourite internet radio stations and plays them on 
 
 - voice satellites of [ioBroker.assistant](https://github.com/ioBroker/ioBroker.assistant) (ESPHome media players),
 - panels of [ioBroker.satellite-display](https://github.com/sadam6752-tech/ioBroker.satellite-display),
+- AirPlay speakers and receivers through the AirPlay outputs of
+  [ioBroker.airplay-receiver](https://github.com/sadam6752-tech/ioBroker.airplay-receiver) (0.2.1 or newer: 0.2.0
+  empties the play URL state when the station changes, so the player looks stopped),
 - Dune HD media players ([ioBroker.dune-hd-remote](https://github.com/sadam6752-tech/ioBroker.dune-hd-remote)),
 - every other state with the role `media.url`.
 
@@ -28,7 +31,7 @@ adapter describes its commands through the message `help`, so "play Radio Paradi
 ESPHome speakers play only plain MP3 or FLAC over `http` — no AAC, no HLS, no `https`. For them the adapter runs a
 small stream server: the player fetches `http://<ioBroker>:8096/play/<player>.flac`, the adapter opens the station
 (following redirects and playlists), takes the song titles out of the stream (ICY metadata) and `ffmpeg` converts the
-audio to FLAC 48 kHz. Dune HD and other players get the station URL directly; a second connection reads the titles
+audio to FLAC 48 kHz. AirPlay outputs, Dune HD and other players get the station URL directly; a second connection reads the titles
 (can be switched off).
 
 ## Settings
@@ -46,10 +49,13 @@ below the table takes an M3U, PLS or JSON playlist or a list of URLs (pasted int
 the table; stations whose URL is in the table already are skipped. _Export_ writes the table as M3U (logo and tags as
 `tvg-logo` and `group-title`) or JSON into the field, to copy it.
 
-**Players** — with _Find … by themselves_ every satellite of ioBroker.assistant with a media player and every panel of
-ioBroker.satellite-display becomes a player (a satellite that is also a panel is taken once, as the panel). Rows add
+**Players** — with _Find … by themselves_ every satellite of ioBroker.assistant with a media player, every panel of
+ioBroker.satellite-display and every AirPlay output of ioBroker.airplay-receiver becomes a player (a satellite that is
+also a panel is taken once, as the panel; each AirPlay output is a device of its own). Rows add
 other players: the state that plays a URL, and if needed a stop state and value, a volume state and a title state;
-empty fields take the preset (the same presets as ioBroker.airplay-receiver), `-` means none. _Stream_ chooses how
+empty fields take the preset (the same presets as ioBroker.airplay-receiver), `-` means none. The preset of an AirPlay
+output (`airplay-receiver.<n>.outputs.<output>.url`) stops with `outputs.<output>.stop` and sets the volume through
+`outputs.<output>.volume` (0 … 100 %); it has no title state. _Stream_ chooses how
 the station is sent: _Automatic_ (proxy for ESPHome players, the station URL for the others), _Station URL_,
 _Proxy FLAC_ or _Proxy MP3_. A row with the play URL state of a found player changes that player, a switched-off row
 hides it.
@@ -80,7 +86,7 @@ _Check the favourite stations_ checks them.
 Players are taken into the player table (tab _Players_) from here with one click:
 
 - a player of the automatic search has _Take the found player into the player table_, which writes a row for it;
-- the instance action _Find players_ lists the players of ioBroker.assistant and ioBroker.satellite-display that are
+- the instance action _Find players_ lists the players of ioBroker.assistant, ioBroker.satellite-display and ioBroker.airplay-receiver that are
   not in the player table yet (the found ones too), each with a checkbox; the ticked ones get a row after a
   confirmation. A satellite that both adapters know (the same address in `native.esphome` of ioBroker.assistant and
   `native.host` of ioBroker.satellite-display) is one device: a line says so above its two play URL states, only one
@@ -207,6 +213,11 @@ Nothing else is sent.
     ### **WORK IN PROGRESS**
 -->
 
+### 0.0.9 (2026-12-10)
+
+- (sadam6752-tech) AirPlay outputs of ioBroker.airplay-receiver (0.2.1 or newer) are players: a preset for stop and volume (the
+  volume of webradio reaches the speaker), found by the automatic search and by "Find players"
+
 ### 0.0.8 (2026-12-09)
 
 - (sadam6752-tech) Tab Devices: players are taken into the player table with one click; "Find players" has a
@@ -230,10 +241,6 @@ Nothing else is sent.
 - A favourite written straight into a player (by an agent, a script) is taken over and shows in webradio; any
   other URL shows in `external`; the other players of the same device are watched too; the help tells agents to use
   the messages
-
-### 0.0.4 (2026-11-26)
-
-- Set the wake-up radio without scripts: a form in the Device Manager card and an alarm panel in the vis widget
 
 Older entries are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
