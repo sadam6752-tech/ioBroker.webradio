@@ -630,6 +630,7 @@ class Webradio extends utils.Adapter {
             ['volume', 'number', 'level.volume', true, 0, { min: 0, max: 100, unit: '%' }],
             ['streamUrl', 'string', 'text.url', false, '', {}],
             ['resume', 'boolean', 'button', true, false, {}],
+            ['join', 'string', 'text', true, '', {}],
             ['next', 'boolean', 'button.next', true, false, {}],
             ['prev', 'boolean', 'button.prev', true, false, {}],
             ['sleep', 'number', 'level.timer', true, 0, { min: 0, max: 720, unit: 'min' }],
@@ -870,9 +871,10 @@ class Webradio extends utils.Adapter {
      *
      * @param {Running} r - Target
      * @param {Station} station - Station
+     * @param {string} [sameUrl] - For a player without the proxy: the URL another player plays now (joins it)
      * @returns {Promise<string>} Error text, empty = playing
      */
-    async playStation(r, station) {
+    async playStation(r, station, sameUrl = '') {
         if (!(await this.exists(r.t.urlState))) {
             return `the player ${r.t.name} does not exist any more (${r.t.urlState})`;
         }
@@ -889,9 +891,13 @@ class Webradio extends utils.Adapter {
             // a new URL every time: a player that gets the same URL again may keep playing the old stream
             url = `http://${streamHost(this.config.urlHost)}:${this.httpPort}${r.channel.path}?s=${station.id || 'url'}&n=${++this.counter}`;
         } else {
-            url = await this.directUrl(station);
+            url = sameUrl || (await this.directUrl(station));
             if (r.station !== station) {
                 return ''; // another station was chosen meanwhile
+            }
+            await this.releaseUrl(r, url);
+            if (r.station !== station) {
+                return '';
             }
         }
         r.url = url;
@@ -923,6 +929,108 @@ class Webradio extends utils.Adapter {
             this.background(this.catalog.click(station.uuid));
         }
         return '';
+    }
+
+    /**
+     * Plays what another player plays now on this one too ("play along"): the same station; a player without the
+     * proxy gets the very URL the other one plays, so an AirPlay output of ioBroker.airplay-receiver joins the running
+     * stream in sync; ESPHome players of the same format share one stream of the adapter. Each keeps its own volume,
+     * and a stop of one leaves the others playing.
+     *
+     * @param {Running} r - Player to add
+     * @param {Running} src - Player that plays
+     * @returns {Promise<string>} Error text, empty = playing
+     */
+    async joinTarget(r, src) {
+        if (r === src) {
+            return `${r.t.name} is the player that plays`;
+        }
+        if (!src.playing || !src.station) {
+            return `${src.t.name} plays no station`;
+        }
+        const same = !r.channel && !src.channel ? src.url : '';
+        const error = await this.playStation(r, src.station, same);
+        if (!error) {
+            this.log.info(`${r.t.name}: plays along with ${src.t.name}`);
+        }
+        return error;
+    }
+
+    /**
+     * A player that still holds this very URL in its URL state (it plays it, or it dropped out without the URL being
+     * cleared, as an AirPlay output of ioBroker.airplay-receiver may) would ignore the same URL again: it gets its stop
+     * first and the URL anew afterwards, so it starts (or joins the stream of another output) for real.
+     *
+     * @param {Running} r - Player without the proxy
+     * @param {string} url - URL it is to play
+     */
+    async releaseUrl(r, url) {
+        if (!r.t.stopState) {
+            return;
+        }
+        const held = (await this.getForeignStateAsync(r.t.urlState).catch(() => null))?.val;
+        if (held !== url) {
+            return;
+        }
+        r.playing = false; // the cleared URL that follows is no "stopped on the player"
+        await this.writeTarget(r.t.stopState, r.t.stopValue);
+        await this.urlCleared(r.t.urlState, url);
+    }
+
+    /**
+     * Waits until the URL state of a player no longer holds a URL (the player took the stop), at most 3 s.
+     *
+     * @param {string} urlState - URL state of the player
+     * @param {string} url - The URL it held
+     */
+    async urlCleared(urlState, url) {
+        for (let i = 0; i < 30; i++) {
+            const now = (await this.getForeignStateAsync(urlState).catch(() => null))?.val;
+            if (now !== url) {
+                return;
+            }
+            await new Promise(resolve => this.setTimeout(() => resolve(undefined), 100));
+        }
+    }
+
+    /**
+     * For the Device Manager: the players a player can play along with.
+     *
+     * @param {string} targetId - Player to add
+     * @returns {Array<{id: string, name: string, station: string}>} Players that play now
+     */
+    alongChoices(targetId) {
+        return this.playingTargets(this.running.get(targetId)).map(p => ({
+            id: p.t.id,
+            name: p.t.name,
+            station: p.station?.name || '',
+        }));
+    }
+
+    /**
+     * For the Device Manager: plays along with another player.
+     *
+     * @param {string} targetId - Player to add
+     * @param {string} sourceId - Player that plays
+     * @returns {Promise<string>} Error text, empty = playing
+     */
+    async playAlong(targetId, sourceId) {
+        const r = this.running.get(targetId);
+        const src = this.running.get(sourceId);
+        if (!r || !src) {
+            return `unknown player ${!r ? targetId : sourceId}`;
+        }
+        return this.joinTarget(r, src);
+    }
+
+    /**
+     * The players that play a station now, for "play along".
+     *
+     * @param {Running} [except] - Left out (the player to add)
+     * @returns {Running[]} Players
+     */
+    playingTargets(except) {
+        return [...this.running.values()].filter(r => r !== except && r.playing && r.station);
     }
 
     /**
@@ -1610,6 +1718,24 @@ class Webradio extends utils.Adapter {
             }
         } else if (key === 'stop' && state.val) {
             await this.stopTarget(r);
+        } else if (key === 'join') {
+            const value = String(state.val ?? '').trim();
+            await this.setState(id, { val: '', ack: true });
+            if (!value) {
+                return;
+            }
+            const playing = this.playingTargets(r);
+            const hits = findByName(
+                playing.map(p => ({ id: p.t.id, name: p.t.name, p })),
+                value,
+            );
+            const error =
+                hits.length === 1
+                    ? await this.joinTarget(r, hits[0].p)
+                    : `no single playing player matches "${value}" (playing: ${playing.map(p => p.t.name).join(', ') || 'none'})`;
+            if (error) {
+                this.log.warn(`${r.t.name}: not played along: ${error}`);
+            }
         } else if (key === 'alarmTime' || key === 'alarmDays' || key === 'alarmStation') {
             const error = await this.setAlarmState(r, key, state.val);
             if (error) {
@@ -1941,6 +2067,36 @@ class Webradio extends utils.Adapter {
                               ...(errors.length ? { errors } : {}),
                           }
                         : { error: errors.map(e => `${e.target}: ${e.error}`).join('; ') },
+                );
+            } else if (obj.command === 'join') {
+                const sel = await this.resolveTargets({ target: msg.target, room: msg.room }, false);
+                if ('error' in sel) {
+                    answer(sel);
+                    return;
+                }
+                const r = sel.targets[0];
+                const playing = this.playingTargets(r);
+                const items = playing.map(p => ({ id: p.t.id, name: p.t.name, p }));
+                const want = String(msg.with ?? '').trim();
+                const hits = want ? findByName(items, want) : items;
+                if (hits.length !== 1) {
+                    answer(
+                        !playing.length
+                            ? { error: 'no other player plays a station now' }
+                            : {
+                                  error: hits.length ? 'several players play' : `no playing player matches "${want}"`,
+                                  ask: 'Which player should it play along with?',
+                                  choices: (hits.length ? hits : items).map(h => h.name),
+                              },
+                    );
+                    return;
+                }
+                const src = hits[0].p;
+                const error = await this.joinTarget(r, src);
+                answer(
+                    error
+                        ? { error }
+                        : { ...this.playedAnswer(r, /** @type {Station} */ (src.station)), with: src.t.name },
                 );
             } else if (obj.command === 'resume' || obj.command === 'next' || obj.command === 'prev') {
                 const sel = await this.resolveTargets(msg, false);

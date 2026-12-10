@@ -25,6 +25,55 @@ describe('vis widget "Radio"', () => {
         assert.deepEqual(w.parseList(undefined), []);
     });
 
+    it('plans play along: all players, joining the shown one when it plays, else the first that plays', () => {
+        const targets = [
+            { id: 'kitchen', name: 'Kitchen' },
+            { id: 'jbl', name: 'JBL Bar' },
+            { id: 'onkyo', name: 'Onkyo' },
+            { id: 'dune', name: 'Dune' },
+        ];
+        const values = {
+            'kitchen.playing': true,
+            'kitchen.station': 'swr3',
+            'jbl.playing': true,
+            'jbl.station': 'swr3',
+            'jbl.volume': 35,
+            'onkyo.playing': 'true',
+            'onkyo.station': 'record',
+            'dune.volume': 'x',
+        };
+        const read = (id, key) => values[`${id}.${key}`];
+        assert.deepEqual(w.alongPlan(targets, 'kitchen', read), {
+            source: 'kitchen',
+            rows: [
+                { id: 'kitchen', name: 'Kitchen', on: true, volume: 0 },
+                { id: 'jbl', name: 'JBL Bar', on: true, volume: 35 },
+                { id: 'onkyo', name: 'Onkyo', on: false, volume: 0 },
+                { id: 'dune', name: 'Dune', on: false, volume: 0 },
+            ],
+        });
+        // the shown player plays nothing: the first player that plays is the one to join
+        values['kitchen.playing'] = false;
+        const plan = w.alongPlan(targets, 'kitchen', read);
+        assert.equal(plan.source, 'jbl');
+        assert.deepEqual(
+            plan.rows.filter(r => r.on).map(r => r.id),
+            ['jbl'],
+        );
+        assert.equal(w.alongPlan(targets, 'dune', read).source, 'jbl');
+        // nothing plays: no source, no switch on
+        values['jbl.playing'] = false;
+        values['onkyo.playing'] = false;
+        assert.deepEqual(w.alongPlan(targets, 'kitchen', read).source, '');
+        assert.ok(w.alongPlan(targets, 'kitchen', read).rows.every(r => !r.on));
+    });
+
+    it('keeps the play-along switches apart from the weekday buttons of the alarm (one tap = one change)', () => {
+        const src = fs.readFileSync(path.join(root, 'widgets', 'webradio', 'js', 'webradio.js'), 'utf8');
+        assert.ok(!/class="wr-day[^"]*wr-along-switch/.test(src), 'a switch with class wr-day is toggled twice');
+        assert.ok(src.includes("'click', '.wr-alarm-days .wr-day'"), 'the weekday handler stays in the alarm panel');
+    });
+
     it('picks the fixed player by id or name, else the remembered one, else the first', () => {
         const targets = [
             { id: 'kitchen', name: 'Kitchen' },

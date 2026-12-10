@@ -102,6 +102,14 @@ several players at once. Players of the same format (all ESPHome satellites: FLA
 to the station and one ffmpeg; a player that joins later starts at the next frame. The players are not in sync to the
 millisecond: each one buffers on its own.
 
+**Play along** — while a station plays on one player, more players can join it, without a group set up beforehand:
+the action _Play along with another player_ of a card in the tab _Devices_ (a choice of the players that play now),
+the state `targets.<player>.join` (the id or name of a player that plays) or the message `join`. The added player
+plays the same station. An AirPlay output of ioBroker.airplay-receiver (0.3.0 or newer, setting _joinSameUrl_ on) gets
+the very URL the other player plays and joins its stream in sync, from the running point; ESPHome players of the same
+format share one stream of the adapter; other players (Dune HD …) just play the same station. Each player keeps its
+own volume slider (`targets.<player>.volume`), and stopping one leaves the others playing.
+
 ## States
 
 | State                                                             | Meaning                                                                                   |
@@ -109,6 +117,7 @@ millisecond: each one buffers on its own.
 | `webradio.0.targets.<player>.station`                             | id of a favourite station; writing it plays the station                                   |
 | `webradio.0.targets.<player>.play` / `.stop`                      | buttons (play without a selected station: like resume)                                    |
 | `webradio.0.targets.<player>.resume`                              | button: the station that played last, else the first favourite                            |
+| `webradio.0.targets.<player>.join`                                | id or name of a player that plays: this one plays along with it (reads empty afterwards)  |
 | `webradio.0.targets.<player>.next` / `.prev`                      | buttons: next / previous favourite, wrapping around (also while stopped)                  |
 | `webradio.0.targets.<player>.sleep`                               | sleep timer in minutes, 0 = off; the volume fades out in the last 30 s                    |
 | `webradio.0.targets.<player>.sleepLeft`                           | minutes left of the sleep timer                                                           |
@@ -133,8 +142,14 @@ millisecond: each one buffers on its own.
 The adapter brings a widget for vis (version 1): the logos of the favourite stations as tiles, a tap plays the station
 on the chosen player; above them the player choice, the buttons previous / last station / next / stop, a sleep button
 (each tap: 15, 30, 60, 90 minutes, off; it shows the minutes left), an alarm button (it shows the wake-up time and
-opens a panel with time, weekdays and station), the volume and what plays now (logo, station, title
-sent by the station).
+opens a panel with time, weekdays and station), a play-along button 🔗, the volume and what plays now (logo, station,
+title sent by the station).
+
+The play-along button opens a panel with all players: a switch and a volume slider each. They join the shown player
+when it plays, else the first player that plays a station (the panel names it). Switching a player on makes it play
+along (the same station; AirPlay outputs of ioBroker.airplay-receiver join the stream in sync), switching it off stops
+only that player. The switches are on for the players that play that station now; while nothing plays, the panel asks
+to start a station first.
 
 vis keeps its own copy of the widget files. After installing or updating this adapter, run `iobroker upload vis`,
 restart vis and reload the page (Ctrl+F5) — otherwise vis may go on showing an older widget. In the vis editor the widget is
@@ -147,8 +162,9 @@ in the widget set **webradio**, named **Radio**. Its attributes:
 - **Colours** — theme dark, light or auto (follows the device), and own colours for background, text, accent and tiles
 
 The widget reads `info.stations`, `info.targets` and `targets.<player>.station`, `playing`, `title`, `volume`, `sleep`,
-`sleepLeft`, `alarmTime`, `alarmDays`, `alarmStation`, `alarmNext`, and writes `station`, `stop`, `resume`, `next`, `prev`,
-`sleep`, `volume`, `alarmTime`, `alarmDays` and `alarmStation` — nothing else. The logos come from the file storage through the web adapter
+`sleepLeft`, `alarmTime`, `alarmDays`, `alarmStation`, `alarmNext` (in the play-along panel `playing`, `station` and
+`volume` of all players), and writes `station`, `stop`, `resume`, `next`, `prev`, `sleep`, `volume`, `join`,
+`alarmTime`, `alarmDays` and `alarmStation` — nothing else. The logos come from the file storage through the web adapter
 (`/webradio.0.storage/logos/…`, the same address and protocol as vis), else from the stream server.
 
 vis 2 can show vis 1 widgets as well; this set was made and tried for vis 1.
@@ -163,6 +179,7 @@ vis 2 can show vis 1 widgets as well; this set was made and tried for vis 1.
 | `search_stations` | `{query?, country?, tag?, limit?}`          | `{query, stations: [{uuid, name, url, country, tags, codec, bitrate}], hint?}`           |
 | `list_targets`    | `{}`                                        | `{targets: [{id, name, rooms, kind, playing, station, title}]}`                          |
 | `play`            | `{station, target?, room?, targets?, all?}` | `{ok, target, station, stationId, source, uuid?}`; several players: `targets`, `errors?` |
+| `join`            | `{target?, room?, with?}`                   | like `play`, plus `with`: plays along with the player `with` (default: the only one)     |
 | `resume`          | `{target?, room?}`                          | like `play`; `already: true` when it plays                                               |
 | `next` / `prev`   | `{target?, room?}`                          | like `play`                                                                              |
 | `sleep`           | `{minutes, target?, room?}`                 | `{ok, target, minutes, endsAt}`; `minutes: 0` = off                                      |
@@ -213,6 +230,14 @@ Nothing else is sent.
     ### **WORK IN PROGRESS**
 -->
 
+### 0.0.10 (2026-12-10)
+
+- (sadam6752-tech) Play along: more players join a running station (card action in the tab Devices, a panel with a
+  switch and a volume slider per player in the vis widget, state `join`, message `join`); AirPlay outputs of ioBroker.airplay-receiver 0.3.0 get the same URL and join its stream in sync,
+  each player keeps its own volume, and stopping one leaves the others playing
+- (sadam6752-tech) A player that still holds the URL of the station (an AirPlay output whose URL was not cleared) gets
+  a stop first and the URL anew, so the first tap starts it
+
 ### 0.0.9 (2026-12-10)
 
 - (sadam6752-tech) AirPlay outputs of ioBroker.airplay-receiver (0.2.1 or newer) are players: a preset for stop and volume (the
@@ -235,12 +260,6 @@ Nothing else is sent.
 - More robust: failures of background tasks are logged instead of becoming unhandled rejections, the daily
   station check keeps running after an error, the playback and volume states of a player count only when the
   player confirms them (ack), objects with custom settings are never deleted, also not by a migration
-
-### 0.0.5 (2026-11-26)
-
-- A favourite written straight into a player (by an agent, a script) is taken over and shows in webradio; any
-  other URL shows in `external`; the other players of the same device are watched too; the help tells agents to use
-  the messages
 
 Older entries are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

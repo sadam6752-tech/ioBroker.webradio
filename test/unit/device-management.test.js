@@ -107,16 +107,16 @@ describe('Device Manager', () => {
         );
         assert.deepEqual(
             card.actions.map(a => a.id),
-            ['prev', 'next', 'alarm'],
+            ['prev', 'next', 'join', 'alarm'],
         );
         // a player of the automatic search can be taken into the player table
         const found = cardOf({ ...kitchen, discovered: true }, { ns: 'webradio.0', stations });
         assert.deepEqual(
             found.actions.map(a => a.id),
-            ['prev', 'next', 'alarm', 'takeOver'],
+            ['prev', 'next', 'join', 'alarm', 'takeOver'],
         );
         assert.equal(
-            /** @type {any} */ (found.actions[3].description).en,
+            /** @type {any} */ (found.actions[4].description).en,
             'Take the found player into the player table',
         );
         const noVolume = cardOf(dune, { ns: 'webradio.0', stations });
@@ -329,5 +329,42 @@ describe('Device Manager', () => {
         assert.deepEqual(await take.handler('targets.kitchen', ctx(undefined)), { refresh: 'none' });
         assert.deepEqual(planned[planned.length - 1], [kitchen.urlState]);
         assert.equal(shown[shown.length - 1][1].en, 'These players are already in the player table.');
+    });
+
+    it('plays along with a player that plays: a choice of the playing players, then the same station', async () => {
+        const { dm, app } = setup();
+        /** @type {any[]} */
+        let choices = [];
+        /** @type {any[]} */
+        const along = [];
+        Object.assign(app, {
+            alongChoices: () => choices,
+            playAlong: async (id, src) => (along.push([id, src]), src === 'gone' ? 'unknown player gone' : ''),
+        });
+        /** @type {any[]} */
+        const cards = [];
+        await dm.loadDevices(/** @type {any} */ ({ setTotalDevices() {}, addDevice: c => cards.push(c) }));
+        const join = cards.find(c => c.id === 'targets.kitchen').actions.find(a => a.id === 'join');
+        /** @type {any[]} */
+        const shown = [];
+        const ctx = answer => ({
+            showForm: async (schema, o) => (shown.push(['form', schema, o]), answer),
+            showMessage: async m => shown.push(['message', m]),
+        });
+        // nothing plays: said so
+        assert.deepEqual(await join.handler('targets.kitchen', ctx(undefined)), { refresh: 'none' });
+        assert.match(shown[0][1].en, /^No other player plays a station now/);
+        choices = [{ id: 'cinema', name: 'Cinema', station: 'SWR3' }];
+        await join.handler('targets.kitchen', ctx({ source: 'cinema' }));
+        const [, schema, opts] = shown[1];
+        assert.deepEqual(schema.items.source.options, [{ label: 'Cinema — SWR3', value: 'cinema' }]);
+        assert.match(schema.items._hint.text.en, /^Kitchen plays what the chosen player plays now/);
+        assert.equal(opts.data.source, 'cinema');
+        assert.deepEqual(along, [['kitchen', 'cinema']]);
+        // cancelled: nothing; an error is shown
+        await join.handler('targets.kitchen', ctx(undefined));
+        assert.equal(along.length, 1);
+        await join.handler('targets.kitchen', ctx({ source: 'gone' }));
+        assert.equal(shown[shown.length - 1][1], 'unknown player gone');
     });
 });

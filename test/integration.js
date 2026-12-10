@@ -11,6 +11,7 @@ const SAT = 'assistant.0.satellites.Kitchen';
 const GONE = 'assistant.0.satellites.Gone';
 const BATH = 'assistant.0.satellites.Bath';
 const DUNE = 'dune-hd-remote.0';
+const AIR = 'airplay-receiver.0.outputs.terrace';
 
 /**
  * @param {string} url - URL
@@ -98,6 +99,10 @@ tests.integration(path.join(__dirname, '..'), {
                     [`${BATH}.controls.player.url`, 'string', 'media.url', {}],
                     [`${DUNE}.media.playUrl`, 'string', 'media.url', {}],
                     [`${DUNE}.control.stop`, 'boolean', 'button.stop', {}],
+                    // an AirPlay output of ioBroker.airplay-receiver: found by itself, preset stop and volume
+                    [`${AIR}.url`, 'string', 'media.url', {}],
+                    [`${AIR}.stop`, 'boolean', 'button.stop', {}],
+                    [`${AIR}.volume`, 'number', 'level.volume', { min: 0, max: 100, unit: '%' }],
                 ]) {
                     await harness.objects.setObjectAsync(id, {
                         type: 'state',
@@ -654,6 +659,45 @@ tests.integration(path.join(__dirname, '..'), {
                 keep.destroy();
                 const opened = radio.requests.filter(r => r.startsWith('/station ioBroker.webradio')).length - before;
                 assert.equal(opened, 1, 'one connection for both players');
+                await send('stop', {});
+            });
+
+            it('plays along: an AirPlay output gets the URL the other player plays, own volume, own stop', async function () {
+                this.timeout(60_000);
+                const none = await send('join', { target: 'terrace' });
+                assert.equal(none.error, 'no other player plays a station now');
+                await send('play', { station: 'test', target: 'cinema' });
+                const url = await waitFor(`${DUNE}.media.playUrl`, v => String(v).startsWith('http'));
+                const res = await send('join', { target: 'terrace' });
+                assert.equal(res.with, 'Cinema', JSON.stringify(res));
+                assert.equal(res.stationId, 'test_radio');
+                await waitFor(`${AIR}.url`, v => v === url);
+                assert.equal(await state('webradio.0.targets.terrace.playing'), true);
+                // its own volume, through the preset
+                await harness.states.setStateAsync('webradio.0.targets.terrace.volume', { val: 30, ack: false });
+                await waitFor(`${AIR}.volume`, v => v === 30);
+                // the state join does the same; a stop of one player leaves the other playing
+                await send('stop', { target: 'terrace' });
+                await waitFor(`${AIR}.stop`, v => v === true);
+                assert.equal(await state('webradio.0.targets.cinema.playing'), true);
+                await harness.states.setStateAsync('webradio.0.targets.terrace.join', { val: 'cinema', ack: false });
+                await waitFor('webradio.0.targets.terrace.playing', v => v === true);
+                assert.equal(await state('webradio.0.targets.terrace.join'), '');
+                // joined again while it still holds the URL: stopped first, so the output joins anew
+                await harness.states.setStateAsync(`${AIR}.stop`, { val: false, ack: true });
+                const again = await send('join', { target: 'terrace', with: 'cinema' });
+                assert.equal(again.with, 'Cinema', JSON.stringify(again));
+                assert.equal(await state(`${AIR}.stop`), true, 'stopped before the URL again');
+                assert.equal(await state(`${AIR}.url`), url);
+                assert.equal(await state('webradio.0.targets.terrace.playing'), true);
+                await send('stop', {});
+                // a plain start while the output still holds that URL (stopped, URL not cleared): stop, then the URL
+                await harness.states.setStateAsync(`${AIR}.url`, { val: url, ack: true });
+                await harness.states.setStateAsync(`${AIR}.stop`, { val: false, ack: true });
+                const plain = await send('play', { station: 'test', target: 'terrace' });
+                assert.ok(plain.ok, JSON.stringify(plain));
+                assert.equal(await state(`${AIR}.stop`), true, 'stopped before the same URL');
+                assert.equal(await state(`${AIR}.url`), url);
                 await send('stop', {});
             });
 

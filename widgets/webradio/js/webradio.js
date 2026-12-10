@@ -191,6 +191,32 @@
         return Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : 0;
     }
 
+    /**
+     * The panel "play along": all players, and the one they join. That is the shown player when it plays, else the
+     * first player that plays a station. A switch is on when its player plays the station of that one.
+     *
+     * @param {{id: string, name: string}[]} targets - Players
+     * @param {string} current - The shown player
+     * @param {(id: string, key: string) => unknown} read - Value of targets.<id>.<key>
+     * @returns {{source: string, rows: {id: string, name: string, on: boolean, volume: number}[]}} Plan
+     */
+    function alongPlan(targets, current, read) {
+        const isOn = v => v === true || v === 'true';
+        const plays = id => isOn(read(id, 'playing')) && !!String(read(id, 'station') || '');
+        const first = targets.find(t => plays(t.id));
+        const source = current && plays(current) ? current : first ? first.id : '';
+        const station = source ? String(read(source, 'station')) : '';
+        return {
+            source,
+            rows: targets.map(t => ({
+                id: t.id,
+                name: String(t.name || t.id),
+                on: !!station && plays(t.id) && String(read(t.id, 'station')) === station,
+                volume: volumeOf(read(t.id, 'volume')),
+            })),
+        };
+    }
+
     /** Words of the widget and the names of its attributes in the editor */
     const WORDS = {
         radioInstance: [
@@ -545,6 +571,45 @@
             'Пн,Вт,Ср,Чт,Пт,Сб,Нд',
             '一,二,三,四,五,六,日',
         ],
+        wrAlong: [
+            'Play along on more players',
+            'Auf weiteren Playern mitspielen',
+            'Играть ещё на других плеерах',
+            'Tocar também noutros leitores',
+            'Ook op andere spelers spelen',
+            'Jouer aussi sur d’autres lecteurs',
+            'Suona anche su altri lettori',
+            'Sonar también en otros reproductores',
+            'Graj też na innych odtwarzaczach',
+            'Грати ще на інших плеєрах',
+            '在更多播放器上一起播放',
+        ],
+        wrAlongHint: [
+            'Switch on a player: it plays the same station (AirPlay outputs in sync). Each one has its own volume.',
+            'Player einschalten: er spielt denselben Sender (AirPlay-Ausgänge synchron). Jeder hat seine eigene Lautstärke.',
+            'Включите плеер: он заиграет ту же станцию (выходы AirPlay синхронно). У каждого своя громкость.',
+            'Ligue um leitor: toca a mesma estação (saídas AirPlay em sincronia). Cada um tem o seu volume.',
+            'Zet een speler aan: hij speelt dezelfde zender (AirPlay-uitgangen synchroon). Elk heeft zijn eigen volume.',
+            'Allumez un lecteur : il joue la même station (sorties AirPlay synchronisées). Chacun a son propre volume.',
+            'Accendi un lettore: suona la stessa stazione (uscite AirPlay in sincronia). Ognuno ha il proprio volume.',
+            'Encienda un reproductor: suena la misma emisora (salidas AirPlay en sincronía). Cada uno tiene su volumen.',
+            'Włącz odtwarzacz: gra tę samą stację (wyjścia AirPlay synchronicznie). Każdy ma własną głośność.',
+            'Увімкніть плеєр: він гратиме ту саму станцію (виходи AirPlay синхронно). У кожного своя гучність.',
+            '打开一个播放器：它会播放同一电台（AirPlay 输出同步）。每个播放器都有自己的音量。',
+        ],
+        wrAlongStart: [
+            'Nothing plays: start a station on a player first.',
+            'Es läuft nichts: zuerst auf einem Player einen Sender starten.',
+            'Ничего не играет: сначала включите станцию на каком-нибудь плеере.',
+            'Nada está a tocar: inicie primeiro uma estação num leitor.',
+            'Er speelt niets: start eerst een zender op een speler.',
+            'Rien ne joue : lancez d’abord une station sur un lecteur.',
+            'Non suona nulla: avvia prima una stazione su un lettore.',
+            'No suena nada: primero inicie una emisora en un reproductor.',
+            'Nic nie gra: najpierw włącz stację na jakimś odtwarzaczu.',
+            'Нічого не грає: спочатку увімкніть станцію на якомусь плеєрі.',
+            '没有正在播放的内容：请先在一个播放器上开始播放电台。',
+        ],
         wrNoPlayer: [
             'Player not found',
             'Abspielgerät nicht gefunden',
@@ -582,6 +647,7 @@
         columnsOf,
         flag,
         volumeOf,
+        alongPlan,
         nextSleep,
         daysToTicks,
         ticksToDays,
@@ -637,9 +703,10 @@
      *
      * @param {string[]} ids - State ids
      * @param {() => void} done - Called when the values are there
+     * @param {boolean} [fresh] - Read all of them anew, not only the unknown ones
      */
-    function load(ids, done) {
-        const missing = ids.filter(id => valueOf(id) === undefined);
+    function load(ids, done, fresh = false) {
+        const missing = fresh ? ids : ids.filter(id => valueOf(id) === undefined);
         if (!missing.length || !vis.conn || typeof vis.conn.getStates !== 'function') {
             done();
             return;
@@ -724,6 +791,12 @@
                     `<button type="button" class="wr-stop" title="${esc(word('wrStop'))}">&#9632;</button>` +
                     `<button type="button" class="wr-btn wr-sleep" title="${esc(word('wrSleep'))}">&#9790;<span class="wr-sleep-left"></span></button>` +
                     `<button type="button" class="wr-btn wr-alarm" title="${esc(word('wrAlarm'))}">&#9200;<span class="wr-alarm-time"></span></button>` +
+                    `<button type="button" class="wr-btn wr-along" title="${esc(word('wrAlong'))}">&#128279;</button>` +
+                    '</div>' +
+                    '<div class="wr-alarm-panel wr-along-panel" style="display:none">' +
+                    `<div class="wr-alarm-head"><span>${esc(word('wrAlong'))}</span><button type="button" class="wr-btn wr-along-close">&#10005;</button></div>` +
+                    '<div class="wr-along-hint"></div>' +
+                    '<div class="wr-along-list"></div>' +
                     '</div>' +
                     '<div class="wr-alarm-panel" style="display:none">' +
                     `<div class="wr-alarm-head"><span>${esc(word('wrAlarm'))}</span><button type="button" class="wr-btn wr-alarm-close">&#10005;</button></div>` +
@@ -844,6 +917,88 @@
                 }
             };
 
+            /** @type {Array<[string, Function]>} */
+            const alongBound = [];
+            let alongSource = '';
+            const $along = () => $root.find('.wr-along-panel');
+            const otherId = (id, key) => `${inst}.targets.${id}.${key}`;
+            // the panel "play along": a switch and a volume slider per other player
+            const drawAlong = () => {
+                const $panel = $along();
+                if (!$panel.length || !$panel.is(':visible') || !target) {
+                    return;
+                }
+                const plan = alongPlan(targets, target, (id, key) => valueOf(otherId(id, key)));
+                const rows = plan.rows;
+                const playing = !!plan.source;
+                alongSource = plan.source;
+                const source = targets.find(t => t.id === plan.source);
+                const station = stations.find(st => st.id === String(valueOf(otherId(plan.source, 'station')) || ''));
+                $panel
+                    .find('.wr-along-hint')
+                    .text(
+                        playing
+                            ? `${word('wrAlongHint')} ▶ ${source ? source.name : plan.source}${station ? ` — ${station.name}` : ''}`
+                            : word('wrAlongStart'),
+                    );
+                const $list = $panel.find('.wr-along-list');
+                for (const row of rows) {
+                    let $row = $list.find(`.wr-along-row[data-id="${esc(row.id)}"]`);
+                    if (!$row.length) {
+                        $row = $(
+                            `<div class="wr-along-row" data-id="${esc(row.id)}">` +
+                                '<button type="button" class="wr-along-switch"></button>' +
+                                '<input type="range" min="0" max="100" step="1" class="wr-volume-slider wr-along-volume">' +
+                                '<span class="wr-volume-value"></span>' +
+                                '</div>',
+                        );
+                        $list.append($row);
+                    }
+                    const $switch = $row.find('.wr-along-switch').text(row.name);
+                    const busy = Number($switch.data('busyUntil')) > Date.now();
+                    if (!busy) {
+                        $switch.toggleClass('wr-on', row.on);
+                    }
+                    $switch.toggleClass('wr-busy', busy).prop('disabled', busy || (!playing && !row.on));
+                    const $slider = $row.find('.wr-along-volume');
+                    if (!$slider.is(':focus') && !$slider.data('dragging')) {
+                        $slider.val(row.volume);
+                        $row.find('.wr-volume-value').text(`${row.volume}%`);
+                    }
+                }
+                $list.find('.wr-along-row').each(function () {
+                    if (!rows.some(r => r.id === $(this).attr('data-id'))) {
+                        $(this).remove();
+                    }
+                });
+            };
+            const closeAlong = () => {
+                for (const [id, handler] of alongBound.splice(0)) {
+                    vis.states.unbind(`${id}.val`, handler);
+                }
+                $along().hide().find('.wr-along-list').empty();
+            };
+            const openAlong = () => {
+                const ids = [];
+                for (const t of targets) {
+                    ids.push(otherId(t.id, 'playing'), otherId(t.id, 'station'), otherId(t.id, 'volume'));
+                }
+                $along().show();
+                load(
+                    ids,
+                    () => {
+                        if (!vis.editMode && vis.states && typeof vis.states.bind === 'function') {
+                            for (const id of ids) {
+                                vis.states.bind(`${id}.val`, drawAlong);
+                                alongBound.push([id, drawAlong]);
+                            }
+                        }
+                        drawAlong();
+                    },
+                    true,
+                );
+            };
+
             const drawNow = () => {
                 const playing =
                     !!target && (valueOf(playerId('playing')) === true || valueOf(playerId('playing')) === 'true');
@@ -866,11 +1021,11 @@
                     $root.find('.wr-now-station').text(word('wrNothing'));
                     $root.find('.wr-now-title').text('');
                 }
-                const $slider = $root.find('.wr-volume-slider');
+                const $slider = $root.find('.wr-volume > .wr-volume-slider');
                 if (!$slider.is(':focus') && !$slider.data('dragging')) {
                     const vol = volumeOf(valueOf(playerId('volume')));
                     $slider.val(vol);
-                    $root.find('.wr-volume-value').text(target ? `${vol}%` : '');
+                    $root.find('.wr-volume > .wr-volume-value').text(target ? `${vol}%` : '');
                 }
                 const left = target ? Number(valueOf(playerId('sleepLeft'))) || 0 : 0;
                 $root.toggleClass('wr-sleeping', left > 0);
@@ -879,7 +1034,8 @@
                 const alarm = target ? String(valueOf(playerId('alarmTime')) || '') : '';
                 $root.toggleClass('wr-alarm-on', !!alarm);
                 $root.find('.wr-alarm-time').text(alarm ? ` ${alarm}` : '');
-                $root.find('.wr-alarm').prop('disabled', !target);
+                $root.find('.wr-alarm, .wr-along').prop('disabled', !target);
+                drawAlong();
                 const next = target ? String(valueOf(playerId('alarmNext')) || '') : '';
                 const when = next ? new Date(next) : null;
                 $root
@@ -890,10 +1046,13 @@
                             : '',
                     );
                 $root.find('.wr-resume').toggle(!playing);
-                $root.find('.wr-stop, .wr-volume-slider, .wr-prev, .wr-next, .wr-resume').prop('disabled', !target);
+                $root
+                    .find('.wr-stop, .wr-volume > .wr-volume-slider, .wr-prev, .wr-next, .wr-resume')
+                    .prop('disabled', !target);
             };
 
             const followPlayer = () => {
+                closeAlong();
                 unbind(id => listIds.includes(id));
                 if (!target) {
                     drawNow();
@@ -951,7 +1110,7 @@
                 $root.on('click', '.wr-prev', () => target && vis.setValue(playerId('prev'), true));
                 $root.on('click', '.wr-next', () => target && vis.setValue(playerId('next'), true));
                 $root.on('click', '.wr-resume', () => target && vis.setValue(playerId('resume'), true));
-                const $panel = $root.find('.wr-alarm-panel');
+                const $panel = $root.find('.wr-alarm-panel').not('.wr-along-panel');
                 // the panel shows the alarm of the player as it is; the changes go out with Save
                 const openAlarm = () => {
                     const time = String(valueOf(playerId('alarmTime')) || '');
@@ -970,7 +1129,7 @@
                 };
                 $root.on('click', '.wr-alarm', () => target && ($panel.is(':visible') ? $panel.hide() : openAlarm()));
                 $root.on('click', '.wr-alarm-close', () => $panel.hide());
-                $root.on('click', '.wr-day', function () {
+                $root.on('click', '.wr-alarm-days .wr-day', function () {
                     $(this).toggleClass('wr-on');
                 });
                 $root.on('click', '.wr-alarm-save', () => {
@@ -1000,11 +1159,63 @@
                         vis.setValue(playerId('sleep'), nextSleep(valueOf(playerId('sleep'))));
                     }
                 });
-                $root.on('input', '.wr-volume-slider', function () {
-                    $(this).data('dragging', true);
-                    $root.find('.wr-volume-value').text(`${$(this).val()}%`);
+                $root.on('click', '.wr-along', () => {
+                    if (target) {
+                        $along().is(':visible') ? closeAlong() : openAlong();
+                    }
                 });
-                $root.on('change', '.wr-volume-slider', function () {
+                $root.on('click', '.wr-along-close', () => closeAlong());
+                $root.on('click', '.wr-along-switch', function () {
+                    const id = String($(this).closest('.wr-along-row').attr('data-id') || '');
+                    if (!target || !id) {
+                        return;
+                    }
+                    // on: plays along with the shown player; off: only this one stops, the others play on. The switch
+                    // shows the new position at once and takes no tap until the player has answered (at most 8 s)
+                    const on = $(this).hasClass('wr-on');
+                    if (!on && (!alongSource || alongSource === id)) {
+                        return; // nothing plays that it could join
+                    }
+                    const $switch = $(this);
+                    $switch.toggleClass('wr-on', !on).addClass('wr-busy').prop('disabled', true);
+                    $switch.data('busyUntil', Date.now() + 8000);
+                    vis.setValue(otherId(id, on ? 'stop' : 'join'), on ? true : alongSource);
+                    const playingId = otherId(id, 'playing');
+                    let wait = 0;
+                    const onAnswer = () => {
+                        const now = valueOf(playingId) === true || valueOf(playingId) === 'true';
+                        if (now === !on) {
+                            finish();
+                        }
+                    };
+                    const finish = () => {
+                        clearTimeout(wait);
+                        vis.states.unbind(`${playingId}.val`, onAnswer);
+                        $switch.data('busyUntil', 0);
+                        drawAlong();
+                    };
+                    // the answer: the state playing of that player changes; else the switch frees itself
+                    wait = setTimeout(finish, 8000);
+                    vis.states.bind(`${playingId}.val`, onAnswer);
+                });
+                $root.on('input', '.wr-along-volume', function () {
+                    $(this).data('dragging', true);
+                    $(this)
+                        .siblings('.wr-volume-value')
+                        .text(`${$(this).val()}%`);
+                });
+                $root.on('change', '.wr-along-volume', function () {
+                    $(this).data('dragging', false);
+                    const id = String($(this).closest('.wr-along-row').attr('data-id') || '');
+                    if (id) {
+                        vis.setValue(otherId(id, 'volume'), Number($(this).val()));
+                    }
+                });
+                $root.on('input', '.wr-volume > .wr-volume-slider', function () {
+                    $(this).data('dragging', true);
+                    $root.find('.wr-volume > .wr-volume-value').text(`${$(this).val()}%`);
+                });
+                $root.on('change', '.wr-volume > .wr-volume-slider', function () {
                     $(this).data('dragging', false);
                     if (target) {
                         vis.setValue(playerId('volume'), Number($(this).val()));
@@ -1013,6 +1224,7 @@
             }
 
             $div.data('destroy', () => {
+                closeAlong();
                 unbind();
                 $root.off();
             });

@@ -353,3 +353,60 @@
     border-color: var(--wr-accent) !important;
     color: var(--wr-accent) !important;
 }
+
+/* play along: a switch and a volume slider per other player */
+.wr-radio .wr-along-hint {
+    color: var(--wr-muted);
+    font-size: 12px;
+}
+
+.wr-radio .wr-along-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.wr-radio .wr-along-row {
+    display: flex;
+    align-items: center;
+    gap: var(--wr-gap);
+}
+
+.wr-radio .wr-along-switch {
+    border: 1px solid var(--wr-line);
+    border-radius: 6px;
+    background: var(--wr-tile);
+    color: var(--wr-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    flex: 0 0 40%;
+    padding: 6px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.wr-radio .wr-along-switch:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.wr-radio .wr-along-volume {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--wr-accent);
+}
+
+.wr-radio .wr-along-switch.wr-busy {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.wr-radio .wr-along-switch.wr-on {
+    color: var(--wr-text);
+    border-color: var(--wr-accent);
+    background: var(--wr-accent);
+}

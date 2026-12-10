@@ -40,6 +40,7 @@ describe('help', () => {
         assert.deepEqual(writing, [
             'alarm',
             'import_stations',
+            'join',
             'media.play',
             'next',
             'play',

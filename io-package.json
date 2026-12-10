@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "webradio",
-        "version": "0.0.9",
+        "version": "0.0.10",
         "news": {
+            "0.0.10": {
+                "en": "Play along: more players join a running station (Devices tab, vis widget panel with a switch and volume per player, state and message join); AirPlay outputs join in sync; an output that still holds the URL starts on the first tap",
+                "de": "Mitspielen: weitere Player schließen sich einem laufenden Sender an (Tab Geräte, Panel im vis-Widget mit Schalter und Lautstärke je Player, State und Nachricht join); AirPlay-Ausgänge synchron; ein Ausgang mit noch gesetzter URL startet beim ersten Tippen",
+                "ru": "Играть вместе: другие плееры подключаются к играющей станции (вкладка Устройства, панель в виджете vis с переключателем и громкостью для каждого плеера, состояние и сообщение join); выходы AirPlay синхронно; выход с оставшимся URL запускается с первого нажатия",
+                "pt": "Tocar junto: mais leitores juntam-se a uma estação em reprodução (separador Dispositivos, painel no widget vis com interruptor e volume por leitor, estado e mensagem join); saídas AirPlay em sincronia; uma saída que ainda tem o URL inicia ao primeiro toque",
+                "nl": "Meespelen: meer spelers sluiten aan bij een lopende zender (tabblad Apparaten, paneel in de vis-widget met schakelaar en volume per speler, state en bericht join); AirPlay-uitgangen synchroon; een uitgang die de URL nog heeft start bij de eerste tik",
+                "fr": "Jouer ensemble : d'autres lecteurs rejoignent une station en cours (onglet Appareils, panneau du widget vis avec interrupteur et volume par lecteur, état et message join) ; sorties AirPlay synchronisées ; une sortie qui garde l'URL démarre dès le premier appui",
+                "it": "Suona insieme: altri lettori si uniscono a una stazione in riproduzione (scheda Dispositivi, pannello nel widget vis con interruttore e volume per lettore, stato e messaggio join); uscite AirPlay in sincronia; un'uscita che conserva l'URL parte al primo tocco",
+                "es": "Sonar juntos: más reproductores se unen a una emisora en curso (pestaña Dispositivos, panel en el widget vis con interruptor y volumen por reproductor, estado y mensaje join); salidas AirPlay en sincronía; una salida que aún tiene la URL arranca al primer toque",
+                "pl": "Granie razem: kolejne odtwarzacze dołączają do grającej stacji (karta Urządzenia, panel w widżecie vis z przełącznikiem i głośnością dla każdego odtwarzacza, stan i wiadomość join); wyjścia AirPlay synchronicznie; wyjście z pozostawionym URL startuje za pierwszym dotknięciem",
+                "uk": "Грати разом: інші плеєри приєднуються до станції, що грає (вкладка Пристрої, панель у віджеті vis з перемикачем і гучністю для кожного плеєра, стан і повідомлення join); виходи AirPlay синхронно; вихід із залишеним URL запускається з першого натискання",
+                "zh-cn": "一起播放：更多播放器加入正在播放的电台（设备选项卡、vis 小部件面板中每个播放器的开关和音量、状态和消息 join）；AirPlay 输出同步播放；仍保留 URL 的输出在第一次点击时即开始播放"
+            },
             "0.0.9": {
                 "en": "AirPlay outputs of ioBroker.airplay-receiver (0.2.1 or newer) are players: a preset for stop and volume, so the volume of webradio reaches the speaker; found by the automatic search and by \"Find players\"",
                 "de": "AirPlay-Ausgänge von ioBroker.airplay-receiver (0.2.1 oder neuer) sind Player: eine Voreinstellung für Stopp und Lautstärke, damit die Lautstärke von webradio den Lautsprecher erreicht; gefunden von der automatischen Suche und von „Player suchen“",
@@ -80,19 +93,6 @@
                 "pl": "Ustawianie radiobudzika bez skryptów: formularz w karcie Device Managera i panel budzika w widżecie vis",
                 "uk": "Радіобудильник без скриптів: форма в картці Device Manager і панель будильника у віджеті vis",
                 "zh-cn": "无需脚本即可设置收音机闹钟：Device Manager 卡片中的表单和 vis 小部件中的闹钟面板"
-            },
-            "0.0.3": {
-                "en": "Cover of the playing song (iTunes), title history, daily check of the favourites, multiroom, wake-up radio with volume rise, Device Manager cards, import and export of the favourites; a stop on the player itself is noticed",
-                "de": "Cover des laufenden Titels (iTunes), Titelverlauf, tägliche Prüfung der Lieblingssender, Multiroom, Radiowecker mit ansteigender Lautstärke, Karten im Device Manager, Import und Export der Lieblingssender; ein Stopp am Abspielgerät selbst wird erkannt",
-                "ru": "Обложка играющей песни (iTunes), история треков, ежедневная проверка избранного, мультирум, радиобудильник с нарастанием громкости, карточки в Device Manager, импорт и экспорт избранного; остановка на самом плеере распознаётся",
-                "pt": "Capa da música em reprodução (iTunes), histórico de títulos, verificação diária das favoritas, multiroom, rádio despertador com aumento do volume, cartões no Device Manager, importação e exportação das favoritas; uma paragem no próprio leitor é detetada",
-                "nl": "Hoes van het spelende nummer (iTunes), titelgeschiedenis, dagelijkse controle van de favorieten, multiroom, wekkerradio met oplopend volume, kaarten in de Device Manager, import en export van de favorieten; een stop op de speler zelf wordt herkend",
-                "fr": "Pochette du morceau en cours (iTunes), historique des titres, contrôle quotidien des favorites, multiroom, radio-réveil avec montée du volume, cartes dans le Device Manager, import et export des favorites ; un arrêt sur le lecteur lui-même est détecté",
-                "it": "Copertina del brano in riproduzione (iTunes), cronologia dei titoli, controllo giornaliero delle preferite, multiroom, radiosveglia con aumento del volume, schede nel Device Manager, importazione ed esportazione delle preferite; uno stop sul lettore stesso viene riconosciuto",
-                "es": "Portada de la canción en reproducción (iTunes), historial de títulos, comprobación diaria de las favoritas, multiroom, radio despertador con subida del volumen, tarjetas en el Device Manager, importación y exportación de las favoritas; se detecta una parada en el propio reproductor",
-                "pl": "Okładka odtwarzanego utworu (iTunes), historia utworów, codzienne sprawdzanie ulubionych, multiroom, radiobudzik z narastaniem głośności, karty w Device Manager, import i eksport ulubionych; zatrzymanie na samym odtwarzaczu jest rozpoznawane",
-                "uk": "Обкладинка пісні, що грає (iTunes), історія треків, щоденна перевірка улюблених, мультирум, радіобудильник із наростанням гучності, картки в Device Manager, імпорт і експорт улюблених; зупинка на самому плеєрі розпізнається",
-                "zh-cn": "正在播放歌曲的封面（iTunes）、曲目历史、每日检查收藏电台、多房间播放、音量渐强的收音机闹钟、Device Manager 卡片、收藏电台的导入和导出；可识别在播放器上直接停止"
             }
         },
         "titleLang": {

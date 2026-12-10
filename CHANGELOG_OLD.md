@@ -1,5 +1,11 @@
 # Older changes
 
+### 0.0.5 (2026-11-26)
+
+- A favourite written straight into a player (by an agent, a script) is taken over and shows in webradio; any
+  other URL shows in `external`; the other players of the same device are watched too; the help tells agents to use
+  the messages
+
 ### 0.0.4 (2026-11-26)
 
 - Set the wake-up radio without scripts: a form in the Device Manager card and an alarm panel in the vis widget
