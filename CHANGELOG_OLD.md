@@ -1,5 +1,11 @@
 # Older changes
 
+### 0.0.6 (2026-11-27)
+
+- More robust: failures of background tasks are logged instead of becoming unhandled rejections, the daily
+  station check keeps running after an error, the playback and volume states of a player count only when the
+  player confirms them (ack), objects with custom settings are never deleted, also not by a migration
+
 ### 0.0.5 (2026-11-26)
 
 - A favourite written straight into a player (by an agent, a script) is taken over and shows in webradio; any

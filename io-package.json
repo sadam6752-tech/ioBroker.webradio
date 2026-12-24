@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "webradio",
-        "version": "0.0.10",
+        "version": "0.0.11",
         "news": {
+            "0.0.11": {
+                "en": "Dependencies updated (adapter-core 3.5.0, dm-utils 3.3.0); no changes in the functions",
+                "de": "Abhängigkeiten aktualisiert (adapter-core 3.5.0, dm-utils 3.3.0); keine Änderungen an den Funktionen",
+                "ru": "Обновлены зависимости (adapter-core 3.5.0, dm-utils 3.3.0); функции не изменились",
+                "pt": "Dependências atualizadas (adapter-core 3.5.0, dm-utils 3.3.0); sem alterações nas funções",
+                "nl": "Afhankelijkheden bijgewerkt (adapter-core 3.5.0, dm-utils 3.3.0); geen wijzigingen in de functies",
+                "fr": "Dépendances mises à jour (adapter-core 3.5.0, dm-utils 3.3.0) ; aucun changement des fonctions",
+                "it": "Dipendenze aggiornate (adapter-core 3.5.0, dm-utils 3.3.0); nessuna modifica alle funzioni",
+                "es": "Dependencias actualizadas (adapter-core 3.5.0, dm-utils 3.3.0); sin cambios en las funciones",
+                "pl": "Zaktualizowano zależności (adapter-core 3.5.0, dm-utils 3.3.0); bez zmian w funkcjach",
+                "uk": "Оновлено залежності (adapter-core 3.5.0, dm-utils 3.3.0); функції не змінилися",
+                "zh-cn": "更新依赖项（adapter-core 3.5.0、dm-utils 3.3.0）；功能没有变化"
+            },
             "0.0.10": {
                 "en": "Play along: more players join a running station (Devices tab, vis widget panel with a switch and volume per player, state and message join); AirPlay outputs join in sync; an output that still holds the URL starts on the first tap",
                 "de": "Mitspielen: weitere Player schließen sich einem laufenden Sender an (Tab Geräte, Panel im vis-Widget mit Schalter und Lautstärke je Player, State und Nachricht join); AirPlay-Ausgänge synchron; ein Ausgang mit noch gesetzter URL startet beim ersten Tippen",
@@ -80,19 +93,6 @@
                 "pl": "Ulubiona stacja wpisana bezpośrednio do odtwarzacza (przez agenta AI lub skrypt) jest przejmowana i widoczna w webradio; każdy inny URL jest pokazywany jako zewnętrzny; obserwowane są też inne odtwarzacze tego samego urządzenia",
                 "uk": "Станція з улюблених, записана прямо в плеєр (ШІ-агентом або скриптом), підхоплюється й видна у webradio; будь-який інший URL показується як зовнішній; інші плеєри того самого пристрою теж відстежуються",
                 "zh-cn": "直接写入播放器的收藏电台（由 AI 代理或脚本写入）会被接管并显示在 webradio 中；其他 URL 显示为外部来源；同一设备的其他播放器也会被监视"
-            },
-            "0.0.4": {
-                "en": "Set the wake-up radio without scripts: a form in the Device Manager card and an alarm panel in the vis widget",
-                "de": "Radiowecker ohne Skripte stellen: ein Formular in der Karte des Device Managers und ein Weckerfeld im vis-Widget",
-                "ru": "Радиобудильник без скриптов: форма в карточке Device Manager и панель будильника в виджете vis",
-                "pt": "Definir o rádio despertador sem scripts: um formulário no cartão do Device Manager e um painel de alarme no widget vis",
-                "nl": "Wekkerradio instellen zonder scripts: een formulier in de kaart van de Device Manager en een wekkerpaneel in de vis-widget",
-                "fr": "Régler le radio-réveil sans scripts : un formulaire dans la carte du Device Manager et un panneau de réveil dans le widget vis",
-                "it": "Impostare la radiosveglia senza script: un modulo nella scheda del Device Manager e un pannello sveglia nel widget vis",
-                "es": "Configurar el radio despertador sin scripts: un formulario en la tarjeta del Device Manager y un panel de alarma en el widget de vis",
-                "pl": "Ustawianie radiobudzika bez skryptów: formularz w karcie Device Managera i panel budzika w widżecie vis",
-                "uk": "Радіобудильник без скриптів: форма в картці Device Manager і панель будильника у віджеті vis",
-                "zh-cn": "无需脚本即可设置收音机闹钟：Device Manager 卡片中的表单和 vis 小部件中的闹钟面板"
             }
         },
         "titleLang": {
